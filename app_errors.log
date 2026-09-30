@@ -14,3 +14,27 @@ java.lang.IllegalArgumentException: Невалидный IP в пакете #100
 	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:279)
 	at java.base/java.lang.Thread.run(Thread.java:1516)
 
+Sep 29, 2026 2:03:20 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #1: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+java.lang.IllegalArgumentException: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+	at ru.miet.geopopularity.service.DataBatchProcessor.processBatch(DataBatchProcessor.java:46)
+	at ru.miet.geopopularity.DemoApp.main(DemoApp.java:86)
+	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:279)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Sep 29, 2026 2:12:14 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #1: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+java.lang.IllegalArgumentException: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+	at ru.miet.geopopularity.service.DataBatchProcessor.processBatch(DataBatchProcessor.java:46)
+	at ru.miet.geopopularity.DemoApp.main(DemoApp.java:102)
+	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:279)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Sep 30, 2026 12:28:24 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #1: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+java.lang.IllegalArgumentException: Невалидный IP в пакете #100: INVALID_IP_ADDRESS
+	at ru.miet.geopopularity.service.DataBatchProcessor.processBatch(DataBatchProcessor.java:46)
+	at ru.miet.geopopularity.DemoApp.main(DemoApp.java:102)
+	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:279)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+

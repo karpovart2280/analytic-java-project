@@ -1,5 +1,6 @@
 package ru.miet.geopopularity;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import ru.miet.geopopularity.service.StubAddressGeocoder;
 import ru.miet.geopopularity.service.StubIpGeocoder;
 import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
+import ru.miet.geopopularity.util.PerformanceProfiler;
 import ru.miet.geopopularity.util.PrivacyVerifier;
 import ru.miet.geopopularity.util.RandomPacketGenerator;
 
@@ -24,13 +26,27 @@ public class DemoApp {
         public static void main(String[] args) {
                 System.out.println("=== Демонстрация MVC для Задачи 1.3 ===\n");
 
-                // 1. Создаём заглушки (Stubs)
+                // 1. Профилирование производительности (ЛР3)
+                System.out.println("=== Профилирование производительности ===");
+                PerformanceProfiler profiler = new PerformanceProfiler();
+                try {
+                        int[] sizes = {10, 100, 1000, 10000, 100000};
+                        String logFile = "collection_benchmark.log";
+                        String recommended = profiler.runBenchmark(sizes, logFile);
+                        System.out.println("Рекомендуемая коллекция для пакетов: " + recommended);
+                        System.out.println("Лог сохранён в: " + logFile);
+                } catch (IOException e) {
+                        System.err.println("Ошибка профилирования: " + e.getMessage());
+                }
+                System.out.println("");
+
+                // 2. Создаём заглушки
                 IpValidator ipValidator = new StubIpValidator();
                 IpGeocoder ipGeocoder = new StubIpGeocoder();
                 AddressGeocoder addressGeocoder = new StubAddressGeocoder();
                 AppErrLog errLog = new AppErrLog();
 
-                // 2. Создаём резолвер
+                // 3. Создаём резолвер
                 LocationResolver resolver = new DefaultLocationResolver(
                         ipValidator, ipGeocoder, addressGeocoder, errLog
                 );
@@ -74,19 +90,22 @@ public class DemoApp {
                 System.out.println("\n=== Демонстрация завершена ===");
 
 
-                // Демонстрация обработки батча (требование ЛР 3)
+                // 4. Демонстрация обработки батча с динамическим выбором коллекции (ЛР3)
                 System.out.println("\n=== Демонстрация обработки батча данных ===");
 
-                DataBatchProcessor processor = new DataBatchProcessor(resolver, errLog, ipValidator);
+                // Получаем рекомендацию от профилировщика
+                String recommendedCollection = profiler.getRecommendedCollection();
+                System.out.println("PerformanceProfiler рекомендует: " + recommendedCollection);
+
+                // Создаем процессор с рекомендованной коллекцией
+                DataBatchProcessor processor = new DataBatchProcessor(resolver, errLog, recommendedCollection);
 
                 // Генерируем тестовые данные
                 List<DataPacket> testPackets = generateTestPackets(100);
-                
+
                 // Обрабатываем
                 Map<String, Integer> heatmap = processor.processBatch(testPackets);
-                
-                // Выводим результаты
-                System.out.println("Данные для тепло-карты: " + heatmap);
+
                 errLog.printSummary();
                 
                 // Тест "реальных" пакетов + замеры времени

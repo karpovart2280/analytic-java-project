@@ -12,63 +12,102 @@ import ru.miet.geopopularity.util.AppErrLog;
 /**
  * Процессор пакетов данных для анализа геолокации.
  * Демонстрирует работу с коллекциями и обработку исключений.
+ * Динамически выбирает оптимальную коллекцию на основе рекомендации PerformanceProfiler.
  */
 public class DataBatchProcessor {
 
     private final LocationResolver resolver;
     private final AppErrLog errLog;
-    private final IpValidator ipValidator;
+    private final String collectionType; // "ArrayList" или "HashMap"
 
-    public DataBatchProcessor(LocationResolver resolver, AppErrLog errLog, IpValidator ipValidator) {
+    public DataBatchProcessor(LocationResolver resolver, AppErrLog errLog, String collectionType) {
         this.resolver = resolver;
         this.errLog = errLog;
-        this.ipValidator = ipValidator;
+        this.collectionType = collectionType;
     }
 
     /**
      * Обрабатывает батч данных и возвращает агрегированную статистику.
-     * Использует ArrayList для сырых данных и HashMap для агрегации по городам.
+     * Использует коллекцию, рекомендованную PerformanceProfiler.
      */
     public Map<String, Integer> processBatch(List<DataPacket> packets) {
-        // Коллекция 1: ArrayList для обработки (требование ЛР 3)
-        List<GeoLocation> processedLocations = new ArrayList<>();
+        System.out.println("\n=== Обработка батча с использованием: " + collectionType + " ===");
         
-        // Коллекция 2: HashMap для тепло-карты (требование ЛР 3)
+        // Карта для тепло-карты (всегда HashMap — быстрый поиск по городу)
         Map<String, Integer> heatmapData = new HashMap<>();
+        long startTime = System.nanoTime();
+        int successCount = 0;
 
-        long startTime = System.nanoTime(); // Замер времени (требование ЛР 3)
+        if ("ArrayList".equals(collectionType)) {
+            // ArrayList для хранения результатов геокодирования (сохраняет порядок)
+            List<GeoLocation> processedLocations = new ArrayList<>();
+            
+            for (int i = 0; i < packets.size(); i++) {
+                DataPacket packet = packets.get(i);
+                try {
+                    if (packet.ipAddress() == null || packet.ipAddress().isBlank()) {
+                        throw new IllegalArgumentException("IP-адрес не указан в пакете #" + i);
+                    }
 
-        for (int i = 0; i < packets.size(); i++) {
-            DataPacket packet = packets.get(i);
-            try {
-                // Валидация данных
-                if (packet.ipAddress() == null || !ipValidator.isValid(packet.ipAddress())) {
-                    throw new IllegalArgumentException("Невалидный IP в пакете #" + i + ": " + packet.ipAddress());
+                    GeoLocation location = resolver.resolve(packet);
+                    processedLocations.add(location);
+
+                    int activity = packet.moduleUsage().values().stream()
+                            .mapToInt(Integer::intValue)
+                            .sum();
+                    heatmapData.merge(location.city(), activity, Integer::sum);
+                    successCount++;
+
+                } catch (Exception e) {
+                    errLog.addErrWithLog(e);
                 }
-
-                // Обработка пакета
-                GeoLocation location = resolver.resolve(packet);
-                processedLocations.add(location);
-
-                // Агрегация для тепло-карты
-                int activity = packet.moduleUsage().values().stream()
-                        .mapToInt(Integer::intValue)
-                        .sum();
-                heatmapData.merge(location.city(), activity, Integer::sum);
-
-            } catch (Exception e) {
-                // Централизованная обработка ошибок (требование ЛР 3)
-                errLog.addErrWithLog(e);
             }
+            
+            long endTime = System.nanoTime();
+            long totalTime = endTime - startTime;
+            
+            System.out.println("Обработано пакетов: " + packets.size());
+            System.out.println("Успешно: " + successCount);
+            System.out.println("Время обработки: " + (totalTime / 1_000_000) + " мс");
+            System.out.println("Среднее время на пакет: " + (totalTime / packets.size() / 1_000) + " мкс");
+            System.out.println("Использована коллекция: ArrayList (для сохранения порядка результатов)");
+            
+        } else {
+            // HashMap для хранения результатов по индексу пакета (быстрый доступ)
+            Map<Integer, GeoLocation> locationMap = new HashMap<>();
+            
+            for (int i = 0; i < packets.size(); i++) {
+                DataPacket packet = packets.get(i);
+                try {
+                    if (packet.ipAddress() == null || packet.ipAddress().isBlank()) {
+                        throw new IllegalArgumentException("IP-адрес не указан в пакете #" + i);
+                    }
+
+                    GeoLocation location = resolver.resolve(packet);
+                    locationMap.put(i, location); // Ключ — индекс пакета, значение — локация
+
+                    int activity = packet.moduleUsage().values().stream()
+                            .mapToInt(Integer::intValue)
+                            .sum();
+                    heatmapData.merge(location.city(), activity, Integer::sum);
+                    successCount++;
+
+                } catch (Exception e) {
+                    errLog.addErrWithLog(e);
+                }
+            }
+            
+            long endTime = System.nanoTime();
+            long totalTime = endTime - startTime;
+            
+            System.out.println("Обработано пакетов: " + packets.size());
+            System.out.println("Успешно: " + successCount);
+            System.out.println("Время обработки: " + (totalTime / 1_000_000) + " мс");
+            System.out.println("Среднее время на пакет: " + (totalTime / packets.size() / 1_000) + " мкс");
+            System.out.println("Использована коллекция: HashMap (для быстрого доступа по индексу пакета)");
         }
 
-        long endTime = System.nanoTime();
-        long totalTime = endTime - startTime;
-
-        System.out.println("Обработано пакетов: " + packets.size());
-        System.out.println("Время обработки: " + (totalTime / 1_000_000) + " мс");
-        System.out.println("Среднее время на пакет: " + (totalTime / packets.size() / 1_000) + " мкс");
-
+        System.out.println("Данные для тепло-карты: " + heatmapData);
         return heatmapData;
     }
 }
