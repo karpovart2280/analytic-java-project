@@ -1,5 +1,6 @@
 package ru.miet.geopopularity;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +11,7 @@ import ru.miet.geopopularity.dto.GeoLocation;
 import ru.miet.geopopularity.dto.LocationSource;
 import ru.miet.geopopularity.service.AddressGeocoder;
 import ru.miet.geopopularity.service.DataBatchProcessor;
+import ru.miet.geopopularity.service.DatabaseManager;
 import ru.miet.geopopularity.service.DefaultLocationResolver;
 import ru.miet.geopopularity.service.IpGeocoder;
 import ru.miet.geopopularity.service.IpValidator;
@@ -18,6 +20,7 @@ import ru.miet.geopopularity.service.StubAddressGeocoder;
 import ru.miet.geopopularity.service.StubIpGeocoder;
 import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
+import ru.miet.geopopularity.util.ConfigLoader;
 import ru.miet.geopopularity.util.PerformanceProfiler;
 import ru.miet.geopopularity.util.PrivacyVerifier;
 import ru.miet.geopopularity.util.RandomPacketGenerator;
@@ -111,7 +114,10 @@ public class DemoApp {
                 // Тест "реальных" пакетов + замеры времени
                 runRealisticDataSimulation(resolver, errLog);
 
-                errLog.close(); // Закрытие app_errors.log                
+                errLog.close(); // Закрытие app_errors.log
+                
+                // 6. Демонстрация ЛР4: Ввод-вывод и конфигурация
+                runFileIODemo(errLog);
         }
 
         private static List<DataPacket> generateTestPackets(int count) {
@@ -207,5 +213,51 @@ public class DemoApp {
                 if (!isPrivate) {
                         System.err.println(" КРИТИЧЕСКАЯ ОШИБКА: IP-адрес обнаружен в GeoLocation!");
                 }
+        }
+
+        /**
+         * Демонстрация требований ЛР4: работа с конфигурационными файлами, 
+         * классом File, буферизованными потоками (BufferedReader/Writer).
+         */
+        private static void runFileIODemo(AppErrLog errLog) {
+                System.out.println("\n=== Демонстрация ЛР4: Ввод-вывод и конфигурация ===");
+                
+                // 1. Загрузка конфигурации из файла config.properties
+                ConfigLoader config = new ConfigLoader(errLog);
+                boolean configLoaded = config.loadConfig("config.properties");
+                
+                if (!configLoaded) {
+                        System.err.println("[Warning] Не удалось загрузить конфигурацию. Используем значения по умолчанию.");
+                }
+                
+                // 2. Инициализация менеджера БД с путём, взятым из конфига
+                String dbPath = config.getDatabaseFile();
+                DatabaseManager dbManager = new DatabaseManager(dbPath, errLog);
+                
+                // 3. Генерация и сохранение данных в файл (Write)
+                System.out.println("\n[Шаг 1] Генерация и сохранение данных в файл...");
+                List<DataPacket> packetsToSave = new ArrayList<>();
+                for (int i = 0; i < 5; i++) {
+                        packetsToSave.add(new DataPacket(
+                                "COMPANY_LR4", 
+                                "device-lr4-" + i, 
+                                "10.0.0." + i, 
+                                "г. Зеленоград, корп. " + (1000 + i), 
+                                Map.of("test_module", i * 10)
+                        ));
+                }
+                dbManager.writeAll(packetsToSave);
+                
+                // 4. Чтение данных из файла (Read)
+                System.out.println("\n[Шаг 2] Чтение данных из файла...");
+                List<DataPacket> loadedPackets = dbManager.readAll();
+                
+                // 5. Проверка целостности
+                System.out.println("\n[Шаг 3] Проверка целостности данных после чтения:");
+                for (DataPacket p : loadedPackets) {
+                        System.out.println("  Загружен пакет: " + p.deviceId() + " | IP: " + p.ipAddress() + " | Адрес: " + p.rawAddress());
+                }
+                
+                System.out.println("\n[ЛР4] Файл базы данных успешно создан по пути: " + new File(dbPath).getAbsolutePath());
         }
 }

@@ -91,6 +91,14 @@ public class AppErrLog {
     }
 
     /**
+     * Записывает информационное сообщение в лог.
+     */
+    public void logInfo(String message) {
+        log.log(Level.INFO, message);
+        System.out.println("[INFO] " + message);
+    }
+
+    /**
      * Освобождает ресурсы логгера (хорошая практика).
      */
     public void close() {
