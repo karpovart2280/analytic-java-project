@@ -34,7 +34,7 @@ public final class CityRegistry {
     }
 
     /**
-     * Возвращает неизменяемый список известных городов.
+     * Возвращает неизменяемый список известных городов. 
      */
     public static List<String> getKnownCities() {
         return Collections.unmodifiableList(KNOWN_CITIES);
