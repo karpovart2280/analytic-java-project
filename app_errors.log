@@ -38,3 +38,2115 @@ java.lang.IllegalArgumentException: Невалидный IP в пакете #100
 	at org.codehaus.mojo.exec.ExecJavaMojo$1.run(ExecJavaMojo.java:279)
 	at java.base/java.lang.Thread.run(Thread.java:1516)
 
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #1: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #2: Конфликт геолокации: IP=Белгород, Адрес=Москва (Расстояние: 577 км)
+java.lang.Exception: Конфликт геолокации: IP=Белгород, Адрес=Москва (Расстояние: 577 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #3: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+java.lang.Exception: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #4: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+java.lang.Exception: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #5: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+java.lang.Exception: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #6: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #7: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #8: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+java.lang.Exception: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #9: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #10: Конфликт геолокации: IP=Тверь, Адрес=Москва (Расстояние: 161 км)
+java.lang.Exception: Конфликт геолокации: IP=Тверь, Адрес=Москва (Расстояние: 161 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #11: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+java.lang.Exception: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #12: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+java.lang.Exception: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #13: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+java.lang.Exception: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #14: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:34 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #15: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+java.lang.Exception: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #16: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #17: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+java.lang.Exception: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #18: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+java.lang.Exception: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #19: Конфликт геолокации: IP=Йошкар-Ола, Адрес=Москва (Расстояние: 642 км)
+java.lang.Exception: Конфликт геолокации: IP=Йошкар-Ола, Адрес=Москва (Расстояние: 642 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #20: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #21: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+java.lang.Exception: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #22: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #23: Конфликт геолокации: IP=Ставрополь, Адрес=Москва (Расстояние: 1229 км)
+java.lang.Exception: Конфликт геолокации: IP=Ставрополь, Адрес=Москва (Расстояние: 1229 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #24: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #25: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+java.lang.Exception: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #26: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #27: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+java.lang.Exception: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #28: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #29: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #30: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+java.lang.Exception: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #31: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #32: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #33: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+java.lang.Exception: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #34: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #35: Конфликт геолокации: IP=Рязань, Адрес=Москва (Расстояние: 184 км)
+java.lang.Exception: Конфликт геолокации: IP=Рязань, Адрес=Москва (Расстояние: 184 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #36: Конфликт геолокации: IP=Белгород, Адрес=Москва (Расстояние: 577 км)
+java.lang.Exception: Конфликт геолокации: IP=Белгород, Адрес=Москва (Расстояние: 577 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #37: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #38: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:35 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #39: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #40: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #41: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #42: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #43: Конфликт геолокации: IP=Южно-Сахалинск, Адрес=Москва (Расстояние: 6642 км)
+java.lang.Exception: Конфликт геолокации: IP=Южно-Сахалинск, Адрес=Москва (Расстояние: 6642 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #44: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+java.lang.Exception: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #45: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+java.lang.Exception: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #46: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+java.lang.Exception: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #47: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #48: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+java.lang.Exception: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #49: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #50: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #51: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+java.lang.Exception: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #52: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+java.lang.Exception: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #53: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+java.lang.Exception: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #54: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+java.lang.Exception: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #55: Конфликт геолокации: IP=Чита, Адрес=Москва (Расстояние: 4733 км)
+java.lang.Exception: Конфликт геолокации: IP=Чита, Адрес=Москва (Расстояние: 4733 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #56: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #57: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+java.lang.Exception: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #58: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #59: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #60: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+java.lang.Exception: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #61: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #62: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+java.lang.Exception: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:36 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #63: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #64: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+java.lang.Exception: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #65: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #66: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+java.lang.Exception: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #67: Конфликт геолокации: IP=Петрозаводск, Адрес=Москва (Расстояние: 696 км)
+java.lang.Exception: Конфликт геолокации: IP=Петрозаводск, Адрес=Москва (Расстояние: 696 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #68: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #69: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #70: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #71: Конфликт геолокации: IP=Астрахань, Адрес=Москва (Расстояние: 1271 км)
+java.lang.Exception: Конфликт геолокации: IP=Астрахань, Адрес=Москва (Расстояние: 1271 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #72: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #73: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #74: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #75: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+java.lang.Exception: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #76: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+java.lang.Exception: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #77: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #78: Конфликт геолокации: IP=Великий Новгород, Адрес=Москва (Расстояние: 490 км)
+java.lang.Exception: Конфликт геолокации: IP=Великий Новгород, Адрес=Москва (Расстояние: 490 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #79: Конфликт геолокации: IP=Салехард, Адрес=Москва (Расстояние: 1933 км)
+java.lang.Exception: Конфликт геолокации: IP=Салехард, Адрес=Москва (Расстояние: 1933 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #80: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #81: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #82: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+java.lang.Exception: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #83: Конфликт геолокации: IP=Мурманск, Адрес=Москва (Расстояние: 1487 км)
+java.lang.Exception: Конфликт геолокации: IP=Мурманск, Адрес=Москва (Расстояние: 1487 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #84: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+java.lang.Exception: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #85: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:37 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #86: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #87: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #88: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #89: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #90: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #91: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #92: Конфликт геолокации: IP=Липецк, Адрес=Москва (Расстояние: 372 км)
+java.lang.Exception: Конфликт геолокации: IP=Липецк, Адрес=Москва (Расстояние: 372 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #93: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+java.lang.Exception: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #94: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #95: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+java.lang.Exception: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #96: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #97: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #98: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #99: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #100: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #101: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #102: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+java.lang.Exception: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #103: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+java.lang.Exception: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #104: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #105: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #106: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+java.lang.Exception: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #107: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+java.lang.Exception: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:38 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #108: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #109: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+java.lang.Exception: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #110: Конфликт геолокации: IP=Петрозаводск, Адрес=Москва (Расстояние: 696 км)
+java.lang.Exception: Конфликт геолокации: IP=Петрозаводск, Адрес=Москва (Расстояние: 696 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #111: Конфликт геолокации: IP=Оренбург, Адрес=Москва (Расстояние: 1227 км)
+java.lang.Exception: Конфликт геолокации: IP=Оренбург, Адрес=Москва (Расстояние: 1227 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #112: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #113: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #114: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #115: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+java.lang.Exception: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #116: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+java.lang.Exception: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #117: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #118: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #119: Конфликт геолокации: IP=Калининград, Адрес=Москва (Расстояние: 1091 км)
+java.lang.Exception: Конфликт геолокации: IP=Калининград, Адрес=Москва (Расстояние: 1091 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #120: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #121: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+java.lang.Exception: Конфликт геолокации: IP=Саранск, Адрес=Москва (Расстояние: 513 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #122: Конфликт геолокации: IP=Якутск, Адрес=Москва (Расстояние: 4880 км)
+java.lang.Exception: Конфликт геолокации: IP=Якутск, Адрес=Москва (Расстояние: 4880 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #123: Конфликт геолокации: IP=Новокузнецк, Адрес=Москва (Расстояние: 3116 км)
+java.lang.Exception: Конфликт геолокации: IP=Новокузнецк, Адрес=Москва (Расстояние: 3116 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #124: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+java.lang.Exception: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #125: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+java.lang.Exception: Конфликт геолокации: IP=Иваново, Адрес=Москва (Расстояние: 248 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #126: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #127: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+java.lang.Exception: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #128: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #129: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+java.lang.Exception: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #130: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+java.lang.Exception: Конфликт геолокации: IP=Волгоград, Адрес=Москва (Расстояние: 912 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #131: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #132: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+java.lang.Exception: Конфликт геолокации: IP=Архангельск, Адрес=Москва (Расстояние: 989 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #133: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #134: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #135: Конфликт геолокации: IP=Владимир, Адрес=Москва (Расстояние: 178 км)
+java.lang.Exception: Конфликт геолокации: IP=Владимир, Адрес=Москва (Расстояние: 178 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #136: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #137: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+java.lang.Exception: Конфликт геолокации: IP=Владивосток, Адрес=Москва (Расстояние: 6415 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #138: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #139: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+java.lang.Exception: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #140: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #141: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #142: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+java.lang.Exception: Конфликт геолокации: IP=Смоленск, Адрес=Москва (Расстояние: 369 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #143: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #144: Конфликт геолокации: IP=Чита, Адрес=Москва (Расстояние: 4733 км)
+java.lang.Exception: Конфликт геолокации: IP=Чита, Адрес=Москва (Расстояние: 4733 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #145: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #146: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #147: Конфликт геолокации: IP=Ставрополь, Адрес=Москва (Расстояние: 1229 км)
+java.lang.Exception: Конфликт геолокации: IP=Ставрополь, Адрес=Москва (Расстояние: 1229 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #148: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #149: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #150: Конфликт геолокации: IP=Тамбов, Адрес=Москва (Расстояние: 419 км)
+java.lang.Exception: Конфликт геолокации: IP=Тамбов, Адрес=Москва (Расстояние: 419 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #151: Конфликт геолокации: IP=Улан-Удэ, Адрес=Москва (Расстояние: 4417 км)
+java.lang.Exception: Конфликт геолокации: IP=Улан-Удэ, Адрес=Москва (Расстояние: 4417 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #152: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #153: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #154: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+java.lang.Exception: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #155: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+java.lang.Exception: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #156: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+java.lang.Exception: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #157: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+java.lang.Exception: Конфликт геолокации: IP=Пенза, Адрес=Москва (Расстояние: 556 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #158: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #159: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+java.lang.Exception: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #160: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #161: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+java.lang.Exception: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #162: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #163: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #164: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #165: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #166: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #167: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #168: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #169: Конфликт геолокации: IP=Улан-Удэ, Адрес=Москва (Расстояние: 4417 км)
+java.lang.Exception: Конфликт геолокации: IP=Улан-Удэ, Адрес=Москва (Расстояние: 4417 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #170: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+java.lang.Exception: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #171: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #172: Конфликт геолокации: IP=Тамбов, Адрес=Москва (Расстояние: 419 км)
+java.lang.Exception: Конфликт геолокации: IP=Тамбов, Адрес=Москва (Расстояние: 419 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #173: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #174: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #175: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+java.lang.Exception: Конфликт геолокации: IP=Псков, Адрес=Москва (Расстояние: 609 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #176: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #177: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #178: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+java.lang.Exception: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #179: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #180: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Москва (Расстояние: 397 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #181: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+java.lang.Exception: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #182: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #183: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Москва (Расстояние: 1195 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #184: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #185: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+java.lang.Exception: Конфликт геолокации: IP=Курск, Адрес=Москва (Расстояние: 457 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #186: Конфликт геолокации: IP=Оренбург, Адрес=Москва (Расстояние: 1227 км)
+java.lang.Exception: Конфликт геолокации: IP=Оренбург, Адрес=Москва (Расстояние: 1227 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #187: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #188: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+java.lang.Exception: Конфликт геолокации: IP=Иркутск, Адрес=Москва (Расстояние: 4201 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #189: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+java.lang.Exception: Конфликт геолокации: IP=Ульяновск, Адрес=Москва (Расстояние: 704 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #190: Конфликт геолокации: IP=Барнаул, Адрес=Москва (Расстояние: 2933 км)
+java.lang.Exception: Конфликт геолокации: IP=Барнаул, Адрес=Москва (Расстояние: 2933 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #191: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #192: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Москва (Расстояние: 958 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #193: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #194: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+java.lang.Exception: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #195: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+java.lang.Exception: Конфликт геолокации: IP=Новосибирск, Адрес=Москва (Расстояние: 2812 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #196: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Москва (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #197: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+java.lang.Exception: Конфликт геолокации: IP=Сургут, Адрес=Москва (Расстояние: 2135 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #198: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Москва (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #199: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #200: Конфликт геолокации: IP=Петропавловск-Камчатский, Адрес=Москва (Расстояние: 6773 км)
+java.lang.Exception: Конфликт геолокации: IP=Петропавловск-Камчатский, Адрес=Москва (Расстояние: 6773 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #201: Конфликт геолокации: IP=Кострома, Адрес=Москва (Расстояние: 301 км)
+java.lang.Exception: Конфликт геолокации: IP=Кострома, Адрес=Москва (Расстояние: 301 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #202: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+java.lang.Exception: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #203: Конфликт геолокации: IP=Астрахань, Адрес=Москва (Расстояние: 1271 км)
+java.lang.Exception: Конфликт геолокации: IP=Астрахань, Адрес=Москва (Расстояние: 1271 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #204: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #205: Конфликт геолокации: IP=Южно-Сахалинск, Адрес=Москва (Расстояние: 6642 км)
+java.lang.Exception: Конфликт геолокации: IP=Южно-Сахалинск, Адрес=Москва (Расстояние: 6642 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #206: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+java.lang.Exception: Конфликт геолокации: IP=Самара, Адрес=Москва (Расстояние: 853 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #207: Конфликт геолокации: IP=Черкесск, Адрес=Москва (Расстояние: 1319 км)
+java.lang.Exception: Конфликт геолокации: IP=Черкесск, Адрес=Москва (Расстояние: 1319 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #208: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #209: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+java.lang.Exception: Конфликт геолокации: IP=Челябинск, Адрес=Москва (Расстояние: 1495 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #210: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #211: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+java.lang.Exception: Конфликт геолокации: IP=Махачкала, Адрес=Москва (Расстояние: 1586 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #212: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #213: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #214: Конфликт геолокации: IP=Барнаул, Адрес=Москва (Расстояние: 2933 км)
+java.lang.Exception: Конфликт геолокации: IP=Барнаул, Адрес=Москва (Расстояние: 2933 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #215: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #216: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #217: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+java.lang.Exception: Конфликт геолокации: IP=Томск, Адрес=Москва (Расстояние: 2876 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #218: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+java.lang.Exception: Конфликт геолокации: IP=Воронеж, Адрес=Москва (Расстояние: 465 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #219: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+java.lang.Exception: Конфликт геолокации: IP=Красноярск, Адрес=Москва (Расстояние: 3353 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #220: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #221: Конфликт геолокации: IP=Чебоксары, Адрес=Москва (Расстояние: 600 км)
+java.lang.Exception: Конфликт геолокации: IP=Чебоксары, Адрес=Москва (Расстояние: 600 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #222: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+java.lang.Exception: Конфликт геолокации: IP=Хабаровск, Адрес=Москва (Расстояние: 6139 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #223: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #224: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #225: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+java.lang.Exception: Конфликт геолокации: IP=Тюмень, Адрес=Москва (Расстояние: 1710 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #226: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Москва (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #227: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #228: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+java.lang.Exception: Конфликт геолокации: IP=Калуга, Адрес=Москва (Расстояние: 162 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #229: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+java.lang.Exception: Конфликт геолокации: IP=Тула, Адрес=Москва (Расстояние: 173 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #230: Конфликт геолокации: IP=Орел, Адрес=Москва (Расстояние: 325 км)
+java.lang.Exception: Конфликт геолокации: IP=Орел, Адрес=Москва (Расстояние: 325 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #231: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Москва (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #232: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+java.lang.Exception: Конфликт геолокации: IP=Киров, Адрес=Москва (Расстояние: 790 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #233: Конфликт геолокации: IP=Грозный, Адрес=Москва (Расстояние: 1498 км)
+java.lang.Exception: Конфликт геолокации: IP=Грозный, Адрес=Москва (Расстояние: 1498 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #234: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Москва (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #235: Конфликт геолокации: IP=Якутск, Адрес=Москва (Расстояние: 4880 км)
+java.lang.Exception: Конфликт геолокации: IP=Якутск, Адрес=Москва (Расстояние: 4880 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #236: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Москва (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #237: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+java.lang.Exception: Конфликт геолокации: IP=Омск, Адрес=Москва (Расстояние: 2232 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #238: Конфликт геолокации: IP=Липецк, Адрес=Москва (Расстояние: 372 км)
+java.lang.Exception: Конфликт геолокации: IP=Липецк, Адрес=Москва (Расстояние: 372 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 3:03:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #239: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+java.lang.Exception: Конфликт геолокации: IP=Пермь, Адрес=Москва (Расстояние: 1155 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:339)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #1: Конфликт геолокации: IP=Йошкар-Ола, Адрес=Нижний Новгород (Расстояние: 246 км)
+java.lang.Exception: Конфликт геолокации: IP=Йошкар-Ола, Адрес=Нижний Новгород (Расстояние: 246 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #2: Конфликт геолокации: IP=Казань, Адрес=Воронеж (Расстояние: 795 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Воронеж (Расстояние: 795 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #3: Конфликт геолокации: IP=Иркутск, Адрес=Unknown (Расстояние: 4201 км)
+java.lang.Exception: Конфликт геолокации: IP=Иркутск, Адрес=Unknown (Расстояние: 4201 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:39 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #4: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Смоленск (Расстояние: 581 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Смоленск (Расстояние: 581 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #5: Конфликт геолокации: IP=Тюмень, Адрес=Unknown (Расстояние: 1710 км)
+java.lang.Exception: Конфликт геолокации: IP=Тюмень, Адрес=Unknown (Расстояние: 1710 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #6: Конфликт геолокации: IP=Вологда, Адрес=Махачкала (Расстояние: 1879 км)
+java.lang.Exception: Конфликт геолокации: IP=Вологда, Адрес=Махачкала (Расстояние: 1879 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #7: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Астрахань (Расстояние: 642 км)
+java.lang.Exception: Конфликт геолокации: IP=Ростов-на-Дону, Адрес=Астрахань (Расстояние: 642 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #8: Конфликт геолокации: IP=Екатеринбург, Адрес=Unknown (Расстояние: 1416 км)
+java.lang.Exception: Конфликт геолокации: IP=Екатеринбург, Адрес=Unknown (Расстояние: 1416 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:40 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #9: Конфликт геолокации: IP=Уфа, Адрес=Unknown (Расстояние: 1165 км)
+java.lang.Exception: Конфликт геолокации: IP=Уфа, Адрес=Unknown (Расстояние: 1165 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:41 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #10: Конфликт геолокации: IP=Иваново, Адрес=Мурманск (Расстояние: 1386 км)
+java.lang.Exception: Конфликт геолокации: IP=Иваново, Адрес=Мурманск (Расстояние: 1386 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:42 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #11: Конфликт геолокации: IP=Ульяновск, Адрес=Unknown (Расстояние: 704 км)
+java.lang.Exception: Конфликт геолокации: IP=Ульяновск, Адрес=Unknown (Расстояние: 704 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:43 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #12: Конфликт геолокации: IP=Краснодар, Адрес=Казань (Расстояние: 1392 км)
+java.lang.Exception: Конфликт геолокации: IP=Краснодар, Адрес=Казань (Расстояние: 1392 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #13: Конфликт геолокации: IP=Пермь, Адрес=Липецк (Расстояние: 1208 км)
+java.lang.Exception: Конфликт геолокации: IP=Пермь, Адрес=Липецк (Расстояние: 1208 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #14: Конфликт геолокации: IP=Нижний Новгород, Адрес=Воронеж (Расстояние: 599 км)
+java.lang.Exception: Конфликт геолокации: IP=Нижний Новгород, Адрес=Воронеж (Расстояние: 599 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #15: Конфликт геолокации: IP=Омск, Адрес=Уфа (Расстояние: 1107 км)
+java.lang.Exception: Конфликт геолокации: IP=Омск, Адрес=Уфа (Расстояние: 1107 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:44 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #16: Конфликт геолокации: IP=Ярославль, Адрес=Unknown (Расстояние: 249 км)
+java.lang.Exception: Конфликт геолокации: IP=Ярославль, Адрес=Unknown (Расстояние: 249 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:45 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #17: Конфликт геолокации: IP=Москва, Адрес=Великий Новгород (Расстояние: 490 км)
+java.lang.Exception: Конфликт геолокации: IP=Москва, Адрес=Великий Новгород (Расстояние: 490 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:45 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #18: Конфликт геолокации: IP=Казань, Адрес=Unknown (Расстояние: 718 км)
+java.lang.Exception: Конфликт геолокации: IP=Казань, Адрес=Unknown (Расстояние: 718 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:45 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #19: Конфликт геолокации: IP=Саратов, Адрес=Unknown (Расстояние: 725 км)
+java.lang.Exception: Конфликт геолокации: IP=Саратов, Адрес=Unknown (Расстояние: 725 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:46 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #20: Конфликт геолокации: IP=Пермь, Адрес=Барнаул (Расстояние: 1787 км)
+java.lang.Exception: Конфликт геолокации: IP=Пермь, Адрес=Барнаул (Расстояние: 1787 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:47 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #21: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Unknown (Расстояние: 633 км)
+java.lang.Exception: Конфликт геолокации: IP=Санкт-Петербург, Адрес=Unknown (Расстояние: 633 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:47 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #22: Конфликт геолокации: IP=Рязань, Адрес=Unknown (Расстояние: 184 км)
+java.lang.Exception: Конфликт геолокации: IP=Рязань, Адрес=Unknown (Расстояние: 184 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:47 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #23: Конфликт геолокации: IP=Москва, Адрес=Белгород (Расстояние: 577 км)
+java.lang.Exception: Конфликт геолокации: IP=Москва, Адрес=Белгород (Расстояние: 577 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:47 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #24: Конфликт геолокации: IP=Томск, Адрес=Unknown (Расстояние: 2876 км)
+java.lang.Exception: Конфликт геолокации: IP=Томск, Адрес=Unknown (Расстояние: 2876 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+
+Oct 04, 2026 4:02:48 PM ru.miet.geopopularity.util.AppErrLog addErrWithLog
+SEVERE: Ошибка #25: Конфликт геолокации: IP=Архангельск, Адрес=Unknown (Расстояние: 989 км)
+java.lang.Exception: Конфликт геолокации: IP=Архангельск, Адрес=Unknown (Расстояние: 989 км)
+	at ru.miet.geopopularity.service.DefaultLocationResolver.resolve(DefaultLocationResolver.java:71)
+	at ru.miet.geopopularity.gui.DashboardApp.processBatch(DashboardApp.java:368)
+	at ru.miet.geopopularity.gui.DashboardApp.lambda$startProcessing$0(DashboardApp.java:262)
+	at java.base/java.lang.Thread.run(Thread.java:1516)
+

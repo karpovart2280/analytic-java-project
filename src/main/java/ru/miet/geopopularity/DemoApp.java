@@ -27,6 +27,9 @@ import ru.miet.geopopularity.util.RandomPacketGenerator;
 
 public class DemoApp {
         public static void main(String[] args) {
+
+                System.setProperty("file.encoding", "UTF-8");
+
                 System.out.println("=== Демонстрация MVC для Задачи 1.3 ===\n");
 
                 // 1. Профилирование производительности (ЛР3)

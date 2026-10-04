@@ -18,6 +18,7 @@ public class AppErrLog {
     private final Logger log;
     private FileHandler fileHandler;
     private int errCounter; // Счетчик ошибок (требование ЛР 3)
+    private EventBus eventBus;
 
     public AppErrLog() {
         this.errList = new ArrayList<>();
@@ -35,6 +36,10 @@ public class AppErrLog {
         } catch (IOException e) {
             System.err.println("Критическая ошибка: не удалось инициализировать файловый логгер. " + e.getMessage());
         }
+    }
+
+    public void setEventBus(EventBus eventBus) {
+        this.eventBus = eventBus;
     }
 
     /**
