@@ -1,5 +1,6 @@
 package ru.miet.geopopularity.gui;
 
+import java.io.ByteArrayInputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -9,10 +10,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.knowm.xchart.BitmapEncoder;
+import org.knowm.xchart.CategoryChart;
+import org.knowm.xchart.CategoryChartBuilder;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -22,10 +28,12 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -34,7 +42,6 @@ import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.dto.GeoLocation;
 import ru.miet.geopopularity.dto.LocationSource;
 import ru.miet.geopopularity.service.AddressGeocoder;
-import ru.miet.geopopularity.service.DataBatchProcessor;
 import ru.miet.geopopularity.service.DefaultLocationResolver;
 import ru.miet.geopopularity.service.IpGeocoder;
 import ru.miet.geopopularity.service.IpValidator;
@@ -46,12 +53,10 @@ import ru.miet.geopopularity.util.CityRegistry;
 import simulator.EnrichedTrafficEvent;
 import simulator.EventGenerator;
 
-
 public class JavaFXDashboardApp extends Application {
 
     private AppErrLog errLog;
     private LocationResolver resolver;
-    private DataBatchProcessor processor;
     
     private volatile boolean isRunning = false;
     private Thread processingThread;
@@ -60,25 +65,34 @@ public class JavaFXDashboardApp extends Application {
     private TabPane tabPane;
     private ListView<String> warningsList;
     private ListView<String> errorsList;
-    private TextArea statisticsArea;
+    private Label statisticsLabel;
     private TextField batchSizeField;
     private TextField conflictThresholdField;
     private Button startButton;
     private Button stopButton;
     private ComboBox<String> warningFilterCombo;
     private ComboBox<String> errorFilterCombo;
+    private ImageView cityChartView;
+    private Label warningStatsText;
+    private Label errorStatsText;
+
+    // Данные для графиков
+    private List<Integer> processedPackets = new ArrayList<>();
+    private List<Long> processingTime = new ArrayList<>();
+    private List<Integer> cumulativeWarnings = new ArrayList<>();
+    private List<Integer> cumulativeErrors = new ArrayList<>();
+
+    // UI компоненты для вкладки Graphics
+    private ImageView performanceChartView;
+    private ImageView stabilityChartView;
     
     // Data
     private ObservableList<String> warningsData = FXCollections.observableArrayList();
     private ObservableList<String> errorsData = FXCollections.observableArrayList();
+    private FilteredList<String> filteredWarnings;
+    private FilteredList<String> filteredErrors;
     
-    private Map<String, Integer> cityStats = new HashMap<>();
-    private int scenarioMatch = 0;
-    private int scenarioIpOnly = 0;
-    private int scenarioAddrOnly = 0;
-    private int scenarioConflict = 0;
-    private int scenarioInvalidIp = 0;
-    private int scenarioBothNull = 0;
+    private final Map<String, Integer> cityStats = new HashMap<>();
 
     @Override
     public void start(Stage primaryStage) {
@@ -102,14 +116,22 @@ public class JavaFXDashboardApp extends Application {
         Tab errorsTab = createErrorsTab();
         errorsTab.setText("Errors");
         errorsTab.setClosable(false);
+
+        // Вкладка 4: Graphics
+        Tab graphicsTab = createGraphicsTab();
+        graphicsTab.setText("Graphics");
+        graphicsTab.setClosable(false);
         
-        // Вкладка 4: Management
+        // Вкладка 5: Management
         Tab controlTab = createControlTab();
         controlTab.setText("Management");
         controlTab.setClosable(false);
         
-        tabPane.getTabs().addAll(statsTab, warningsTab, errorsTab, controlTab);
+        tabPane.getTabs().addAll(statsTab, warningsTab, errorsTab, graphicsTab, controlTab);
         tabPane.setStyle("-fx-background-color: #1e1e1e;");
+
+        tabPane.setTabMinWidth(120);
+        tabPane.setTabMaxWidth(120);
         
         Scene scene = new Scene(tabPane, 1200, 800);
         
@@ -125,107 +147,168 @@ public class JavaFXDashboardApp extends Application {
 
     private Tab createStatisticsTab() {
         Tab tab = new Tab();
-        VBox content = new VBox(10);
+        
+        VBox content = new VBox(15);
         content.setPadding(new Insets(15));
         content.setStyle("-fx-background-color: #252525;");
         
         Label titleLabel = new Label("Статистика обработки");
         titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
         
-        statisticsArea = new TextArea();
-        statisticsArea.setEditable(false);
-        statisticsArea.getStyleClass().add("statistics-area");
-        statisticsArea.setPrefHeight(600);
+        // Label вместо TextArea — автоматически подстраивается под высоту текста
+        statisticsLabel = new Label();
+        statisticsLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
+        statisticsLabel.setWrapText(true);
+        statisticsLabel.setMaxWidth(Double.MAX_VALUE);
         
-        content.getChildren().addAll(titleLabel, statisticsArea);
-        tab.setContent(content);
+        // Место для графика
+        cityChartView = new ImageView();
+        cityChartView.setFitWidth(800);
+        cityChartView.setPreserveRatio(true);
+        cityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        
+        content.getChildren().addAll(titleLabel, statisticsLabel, cityChartView);
+        
+        // ScrollPane для всей вкладки — чтобы можно было проскроллить к графику
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: #252525;");
+        
+        tab.setContent(scrollPane);
+        tab.setText("Statistics");
+        tab.setClosable(false);
         return tab;
     }
 
-    private Tab createWarningsTab() {
-        Tab tab = new Tab();
-        VBox content = new VBox(10);
-        content.setPadding(new Insets(15));
-        content.setStyle("-fx-background-color: #252525;");
-        
-        Label titleLabel = new Label("Warnings");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
-        
-        // Фильтр
-        HBox filterBox = new HBox(10);
-        Label filterLabel = new Label("Фильтр:");
-        filterLabel.setStyle("-fx-text-fill: #ffffff;");
-        warningFilterCombo = new ComboBox<>();
-        warningFilterCombo.getItems().addAll("Все", "Конфликт IP/Адрес", "Только адрес", "Только IP");
-        warningFilterCombo.setValue("Все");
-        warningFilterCombo.setOnAction(e -> applyWarningFilter());
-        
-        filterBox.getChildren().addAll(filterLabel, warningFilterCombo);
-        
-        // Список предупреждений
-        warningsList = new ListView<>();
-        warningsList.setStyle("-fx-background-color: #1e1e1e;");
-        warningsList.setCellFactory(param -> new ListCell<String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item);
-                    setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
-                }
-            }
-        });
-        
-        content.getChildren().addAll(titleLabel, filterBox, warningsList);
-        tab.setContent(content);
-        return tab;
-    }
+        private Tab createWarningsTab() {
+            Tab tab = new Tab();
+            
+            VBox content = new VBox(10);
+            content.setPadding(new Insets(15));
+            content.setStyle("-fx-background-color: #252525;");
+            
+            Label titleLabel = new Label("Warnings");
+            titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
+            
+            HBox filterBox = new HBox(10);
+            Label filterLabel = new Label("Фильтр:");
+            filterLabel.setStyle("-fx-text-fill: #ffffff;");
+            warningFilterCombo = new ComboBox<>();
+            warningFilterCombo.getItems().addAll("Все", "Конфликт IP/Адрес", "Только адрес", "Только IP");
+            warningFilterCombo.setValue("Все");
+            warningFilterCombo.setOnAction(e -> applyWarningFilter());
+            filterBox.getChildren().addAll(filterLabel, warningFilterCombo);
+            
+            warningsList = new ListView<>();
+            warningsList.setStyle("-fx-background-color: #1e1e1e;");
+            warningsList.setPrefHeight(400);
 
-    private Tab createErrorsTab() {
-        Tab tab = new Tab();
-        VBox content = new VBox(10);
-        content.setPadding(new Insets(15));
-        content.setStyle("-fx-background-color: #252525;");
-        
-        Label titleLabel = new Label("Errors");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
-        
-        // Фильтр
-        HBox filterBox = new HBox(10);
-        Label filterLabel = new Label("Фильтр:");
-        filterLabel.setStyle("-fx-text-fill: #ffffff;");
-        errorFilterCombo = new ComboBox<>();
-        errorFilterCombo.getItems().clear();
-        errorFilterCombo.getItems().addAll("Все", "Невалидный IP", "Оба null", "Утечка IP", "Системная ошибка");
-        errorFilterCombo.setValue("Все");
-        errorFilterCombo.setOnAction(e -> applyErrorFilter());
-        
-        filterBox.getChildren().addAll(filterLabel, errorFilterCombo);
-        
-        // Список ошибок
-        errorsList = new ListView<>();
-        errorsList.setStyle("-fx-background-color: #1e1e1e;");
-        errorsList.setCellFactory(param -> new ListCell<String>() {
-            @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle("");
-                } else {
-                    setText(item);
-                    setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
+            // Инициализация FilteredList и привязка к ListView
+            filteredWarnings = new FilteredList<>(warningsData, p -> true);
+            warningsList.setItems(filteredWarnings);
+
+            warningsList.setCellFactory(param -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setStyle("");
+                    } else {
+                        // Обрезаем служебный суффикс "|Категория" перед отображением
+                        String displayText = item.contains("|") 
+                            ? item.substring(0, item.lastIndexOf("|")) 
+                            : item;
+                        setText(displayText);
+                        setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
+                    }
                 }
-            }
-        });
-        
-        content.getChildren().addAll(titleLabel, filterBox, errorsList);
-        tab.setContent(content);
-        return tab;
-    }
+            });
+            
+            // 1. Статичный заголовок мини-статистики
+            Label statsTitle = new Label("Статистика предупреждений:");
+            statsTitle.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px;");
+            
+            // 2. Динамический текст (присваиваем полю класса!)
+            warningStatsText = new Label("Всего: 0 | Конфликтов: 0 | Только IP: 0 | Только адрес: 0");
+            warningStatsText.setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
+            
+            content.getChildren().addAll(titleLabel, filterBox, warningsList, statsTitle, warningStatsText);
+            
+            ScrollPane scrollPane = new ScrollPane(content);
+            scrollPane.setFitToWidth(true);
+            scrollPane.setStyle("-fx-background-color: #252525;");
+            
+            tab.setContent(scrollPane);
+            tab.setText("Warnings");
+            tab.setClosable(false);
+            return tab;
+        }
+
+        private Tab createErrorsTab() {
+            Tab tab = new Tab();
+            
+            VBox content = new VBox(10);
+            content.setPadding(new Insets(15));
+            content.setStyle("-fx-background-color: #252525;");
+            
+            Label titleLabel = new Label("Errors");
+            titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
+            
+            HBox filterBox = new HBox(10);
+            Label filterLabel = new Label("Фильтр:");
+            filterLabel.setStyle("-fx-text-fill: #ffffff;");
+            errorFilterCombo = new ComboBox<>();
+            errorFilterCombo.getItems().addAll("Все", "Невалидный IP", "Оба null", "Утечка IP", "Системная ошибка");
+            errorFilterCombo.setValue("Все");
+            errorFilterCombo.setOnAction(e -> applyErrorFilter());
+            filterBox.getChildren().addAll(filterLabel, errorFilterCombo);
+            
+            errorsList = new ListView<>();
+            errorsList.setStyle("-fx-background-color: #1e1e1e;");
+            errorsList.setPrefHeight(400);
+
+            // Инициализация FilteredList и привязка к ListView
+            filteredErrors = new FilteredList<>(errorsData, p -> true);
+            errorsList.setItems(filteredErrors);
+
+            errorsList.setCellFactory(param -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setText(null);
+                        setStyle("");
+                    } else {
+                        // Обрезаем служебный суффикс "|Категория"
+                        String displayText = item.contains("|") 
+                            ? item.substring(0, item.lastIndexOf("|")) 
+                            : item;
+                        setText(displayText);
+                        setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
+                    }
+                }
+            });
+            
+            // 1. Статичный заголовок мини-статистики
+            Label statsTitle = new Label("Статистика ошибок:");
+            statsTitle.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px;");
+            
+            // 2. Динамический текст (присваиваем полю класса!)
+            errorStatsText = new Label("Всего: 0 | Невалидный IP: 0 | Оба null: 0 | Утечка IP: 0 | Системные: 0");
+            errorStatsText.setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
+            
+            content.getChildren().addAll(titleLabel, filterBox, errorsList, statsTitle, errorStatsText);
+            
+            ScrollPane scrollPane = new ScrollPane(content);
+            scrollPane.setFitToWidth(true);
+            scrollPane.setStyle("-fx-background-color: #252525;");
+            
+            tab.setContent(scrollPane);
+            tab.setText("Errors");
+            tab.setClosable(false);
+            return tab;
+        }
 
     private Tab createControlTab() {
         Tab tab = new Tab();
@@ -282,6 +365,45 @@ public class JavaFXDashboardApp extends Application {
         return tab;
     }
 
+  private Tab createGraphicsTab() {
+        Tab tab = new Tab();
+        
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(15));
+        content.setStyle("-fx-background-color: #252525;");
+        
+        Label titleLabel = new Label("Графики производительности и стабильности");
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        
+        Label performanceLabel = new Label("Производительность системы");
+        performanceLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
+        
+        performanceChartView = new ImageView();
+        performanceChartView.setFitWidth(800);
+        performanceChartView.setPreserveRatio(true);
+        performanceChartView.setStyle("-fx-background-color: #1e1e1e;");
+        
+        Label stabilityLabel = new Label("Стабильность обработки");
+        stabilityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
+        
+        stabilityChartView = new ImageView();
+        stabilityChartView.setFitWidth(800);
+        stabilityChartView.setPreserveRatio(true);
+        stabilityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        
+        content.getChildren().addAll(titleLabel, performanceLabel, performanceChartView, 
+                                    stabilityLabel, stabilityChartView);
+        
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: #252525;");
+        
+        tab.setContent(scrollPane);
+        tab.setText("Graphics");
+        tab.setClosable(false);
+        return tab;
+    }
+
     private void startProcessing() {
         isRunning = true;
         startButton.setDisable(true);
@@ -294,7 +416,7 @@ public class JavaFXDashboardApp extends Application {
             try {
                 processBatch(batchSize, conflictThreshold);
             } catch (Exception e) {
-                Platform.runLater(() -> showError("Критическая ошибка: " + e.getMessage()));
+                Platform.runLater(() -> showError("Ошибка: " + e.getMessage()));
                 e.printStackTrace();
             } finally {
                 Platform.runLater(() -> {
@@ -321,16 +443,17 @@ public class JavaFXDashboardApp extends Application {
             warningsData.clear();
             errorsData.clear();
             cityStats.clear();
-            scenarioMatch = 0;
-            scenarioIpOnly = 0;
-            scenarioAddrOnly = 0;
-            scenarioConflict = 0;
-            scenarioInvalidIp = 0;
-            scenarioBothNull = 0;
-            statisticsArea.clear();
+            statisticsLabel.setText("");
             warningsList.getItems().clear();
             errorsList.getItems().clear();
-            scenarioIpLeakCount.set(0);
+            
+            // Очищаем данные графиков
+            processedPackets.clear();
+            processingTime.clear();
+            cumulativeWarnings.clear();
+            cumulativeErrors.clear();
+            if (performanceChartView != null) performanceChartView.setImage(null);
+            if (stabilityChartView != null) stabilityChartView.setImage(null);
         });
         
         IpValidator ipValidator = new StubIpValidator();
@@ -404,7 +527,7 @@ public class JavaFXDashboardApp extends Application {
                 
                 if (bothNull) {
                     String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new Date());
-                    String errorMsg = "Критическая ошибка: отсутствуют и IP, и адрес";
+                    String errorMsg = "Ошибка: отсутствуют и IP, и адрес";
                     Platform.runLater(() -> addError(timestamp, packet.deviceId(), errorMsg, "Оба null"));
                     errorCount.incrementAndGet();
                     scenarioBothNullCount.incrementAndGet();
@@ -475,10 +598,19 @@ public class JavaFXDashboardApp extends Application {
             
             if ((i + 1) % 50 == 0) {
                 final int finalI = i + 1;
-                Platform.runLater(() -> 
+                long currentTime = System.currentTimeMillis();
+                
+                Platform.runLater(() -> {
+                    processedPackets.add(finalI);
+                    processingTime.add(currentTime - startTime);
+                    cumulativeWarnings.add(warningCount.get());
+                    cumulativeErrors.add(errorCount.get());
+                    
                     updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
                         scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
-                        scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(), scenarioIpLeakCount.get()));
+                        scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
+                        scenarioIpLeakCount.get());
+                });
             }
         }
         
@@ -487,41 +619,31 @@ public class JavaFXDashboardApp extends Application {
             updateStatistics(packets.size(), packets.size(), warningCount.get(), errorCount.get(),
                 scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
                 scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(), scenarioIpLeakCount.get());
-            statisticsArea.appendText("\n=== Обработка завершена ===\n");
-            statisticsArea.appendText("Время: " + (endTime - startTime) + " мс\n");
-            statisticsArea.appendText("Обработано: " + packets.size() + " пакетов\n");
-            statisticsArea.appendText("Предупреждений: " + warningCount.get() + "\n");
-            statisticsArea.appendText("Ошибок: " + errorCount.get() + "\n");
+            StringBuilder finalText = new StringBuilder(statisticsLabel.getText());
+            finalText.append("\n=== Обработка завершена ===\n");
+            finalText.append("Время: " + (endTime - startTime) + " мс\n");
+            finalText.append("Обработано: " + packets.size() + " пакетов\n");
+            finalText.append("Предупреждений: " + warningCount.get() + "\n");
+            finalText.append("Ошибок: " + errorCount.get() + "\n");
+            statisticsLabel.setText(finalText.toString());
         });
     }
 
     private void addWarning(String timestamp, String device, String message, String category) {
         String entry = String.format("[%s] %s: %s", timestamp, device, message);
+        // Сохраняем категорию отдельно для фильтрации
         warningsData.add(entry + " |" + category);
-        warningsList.getItems().add(entry);
-        warningsList.scrollTo(warningsList.getItems().size() - 1);
     }
 
     private void addError(String timestamp, String device, String message, String category) {
         String entry = String.format("[%s] %s: %s", timestamp, device, message);
         errorsData.add(entry + " |" + category);
-        errorsList.getItems().add(entry);
-        errorsList.scrollTo(errorsList.getItems().size() - 1);
-    }
-
-    private boolean isIpLeak(String message) {
-        // Проверяем, содержит ли сообщение IP-адрес (потенциальная утечка)
-        if (message == null) return false;
-        
-        // Паттерн для поиска IP-адреса в тексте
-        String ipPattern = "\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b";
-        return message.matches(".*" + ipPattern + ".*");
     }
 
     private void updateStatistics(int processed, int totalPackets, int warnings, int errors,
                               int match, int ipOnly, int addrOnly, int conflict, int invalidIp, int bothNull, int ipLeak) {
+
         StringBuilder sb = new StringBuilder();
-        sb.append("=== Статистика обработки ===\n\n");
         sb.append("Распределение по сценариям:\n");
         sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d (%.1f%%)\n", 
                 match, 100.0 * match / totalPackets));
@@ -531,52 +653,74 @@ public class JavaFXDashboardApp extends Application {
                 addrOnly, 100.0 * addrOnly / totalPackets));
         sb.append(String.format("[WARNING]\tКонфликт:\t\t%d (%.1f%%)\n", 
                 conflict, 100.0 * conflict / totalPackets));
-        sb.append(String.format("[WARNING]\tНевалидный IP:\t\t%d (%.1f%%)\n", 
+        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d (%.1f%%)\n", 
                 invalidIp, 100.0 * invalidIp / totalPackets));
         sb.append(String.format("[ERROR]\t\tОба null:\t\t%d (%.1f%%)\n\n", 
                 bothNull, 100.0 * bothNull / totalPackets));
-        sb.append(String.format("[ERROR]\tУтечка IP:\t\t%d (%.1f%%)\n\n", 
+        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d (%.1f%%)\n\n", 
             ipLeak, 100.0 * ipLeak / totalPackets));
         
         sb.append(String.format("Предупреждений: %d\n", warnings));
         sb.append(String.format("Ошибок: %d\n\n", errors));
         
-        sb.append("Распределение по городам:\n");
+        sb.append("Распределение по городам (Топ-10):\n");
         cityStats.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .limit(10)
                 .forEach(entry -> 
                     sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
         
-        statisticsArea.setText(sb.toString());
+        statisticsLabel.setText(sb.toString());
+
+        // Обновляем график по городам
+        Image cityChartImage = createCityBarChartImage();
+        if (cityChartView != null && cityChartImage != null) {
+            cityChartView.setImage(cityChartImage);
+        }
+
+        // Обновляем графики производительности и стабильности
+        Image performanceChartImage = createPerformanceChartImage();
+        if (performanceChartView != null && performanceChartImage != null) {
+            performanceChartView.setImage(performanceChartImage);
+        }
+
+        Image stabilityChartImage = createStabilityChartImage();
+        if (stabilityChartView != null && stabilityChartImage != null) {
+            stabilityChartView.setImage(stabilityChartImage);
+        }
+
+        // Обновляем мини-статистику Warnings
+        if (warningStatsText != null) {
+            warningStatsText.setText(String.format(
+                "Всего: %d | Конфликтов: %d | Только IP: %d | Только адрес: %d",
+                warnings, conflict, ipOnly, addrOnly));
+        }
+        
+        // Обновляем мини-статистику Errors
+        if (errorStatsText != null) {
+            int systemicErrors = errors - invalidIp - bothNull - ipLeak;
+            errorStatsText.setText(String.format(
+                "Всего: %d | Невалидный IP: %d | Оба null: %d | Утечка IP: %d | Системные: %d",
+                errors, invalidIp, bothNull, ipLeak, systemicErrors));
+        }
     }
 
     private void applyWarningFilter() {
         String filter = warningFilterCombo.getValue();
-        warningsList.getItems().clear();
-        
-        for (String entry : warningsData) {
-            String category = entry.substring(entry.lastIndexOf("|") + 1);
-            String displayText = entry.substring(0, entry.lastIndexOf("|"));
-            
-            if (filter.equals("Все") || category.equals(filter)) {
-                warningsList.getItems().add(displayText);
-            }
-        }
+        filteredWarnings.setPredicate(item -> {
+            if (filter.equals("Все")) return true;
+            String category = item.substring(item.lastIndexOf("|") + 1);
+            return category.equals(filter);
+        });
     }
 
     private void applyErrorFilter() {
         String filter = errorFilterCombo.getValue();
-        errorsList.getItems().clear();
-        
-        for (String entry : errorsData) {
-            String category = entry.substring(entry.lastIndexOf("|") + 1);
-            String displayText = entry.substring(0, entry.lastIndexOf("|"));
-            
-            if (filter.equals("Все") || category.equals(filter)) {
-                errorsList.getItems().add(displayText);
-            }
-        }
+        filteredErrors.setPredicate(item -> {
+            if (filter.equals("Все")) return true;
+            String category = item.substring(item.lastIndexOf("|") + 1);
+            return category.equals(filter);
+        });
     }
 
     private void showError(String message) {
@@ -687,6 +831,147 @@ public class JavaFXDashboardApp extends Application {
         }
         
         return false;
+    }
+
+    /**
+     * Создаёт столбчатую диаграмму распределения по городам через XChart
+     * и возвращает её как JavaFX Image для отображения.
+     */
+    private Image createCityBarChartImage() {
+        if (cityStats.isEmpty()) {
+            return null;
+        }
+        
+        CategoryChart chart = new CategoryChartBuilder()
+                .width(800)
+                .height(400)
+                .title("Распределение пакетов по городам (Топ-10)")
+                .xAxisTitle("Город")
+                .yAxisTitle("Количество пакетов")
+                .build();
+        
+        // Настройка стиля для тёмной темы
+        chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
+        chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
+        chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
+        chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
+        chart.getStyler().setLegendVisible(false);
+        chart.getStyler().setXAxisLabelRotation(45);
+        
+        // Сортируем города по убыванию и берём топ-10
+        List<Map.Entry<String, Integer>> sortedCities = cityStats.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(10)
+                .collect(java.util.stream.Collectors.toList());
+        
+        List<String> xData = new ArrayList<>();
+        List<Integer> yData = new ArrayList<>();
+        
+        for (Map.Entry<String, Integer> entry : sortedCities) {
+            xData.add(entry.getKey());
+            yData.add(entry.getValue());
+        }
+        
+        chart.addSeries("Пакеты", xData, yData);
+        
+        try {
+            byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
+            return new Image(new ByteArrayInputStream(pngBytes));
+        } catch (Exception e) {
+            System.err.println("Ошибка создания графика: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Создаёт график зависимости времени обработки от количества пакетов.
+     */
+    private Image createPerformanceChartImage() {
+        if (processedPackets.isEmpty()) {
+            return null;
+        }
+        
+        CategoryChart chart = new CategoryChartBuilder()
+                .width(800)
+                .height(350)
+                .title("Производительность: время обработки от количества пакетов")
+                .xAxisTitle("Обработано пакетов")
+                .yAxisTitle("Время (мс)")
+                .build();
+        
+        // Настройка стиля для тёмной темы
+        chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
+        chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
+        chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
+        chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
+        chart.getStyler().setLegendVisible(true);
+        chart.getStyler().setXAxisLabelRotation(45);
+        
+        // Добавляем данные
+        List<String> xData = new ArrayList<>();
+        List<Long> yData = new ArrayList<>();
+        
+        for (int i = 0; i < processedPackets.size(); i++) {
+            xData.add(String.valueOf(processedPackets.get(i)));
+            yData.add(processingTime.get(i));
+        }
+        
+        chart.addSeries("Время обработки (мс)", xData, yData);
+        
+        try {
+            byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
+            return new Image(new ByteArrayInputStream(pngBytes));
+        } catch (Exception e) {
+            System.err.println("Ошибка создания графика производительности: " + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Создаёт график накопительного количества ошибок и предупреждений.
+     */
+    private Image createStabilityChartImage() {
+        if (processedPackets.isEmpty()) {
+            return null;
+        }
+        
+        CategoryChart chart = new CategoryChartBuilder()
+                .width(800)
+                .height(350)
+                .title("Стабильность: накопительные ошибки и предупреждения")
+                .xAxisTitle("Обработано пакетов")
+                .yAxisTitle("Количество")
+                .build();
+        
+        // Настройка стиля для тёмной темы
+        chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
+        chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
+        chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
+        chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
+        chart.getStyler().setLegendVisible(true);
+        chart.getStyler().setXAxisLabelRotation(45);
+        
+        // Добавляем данные
+        List<String> xData = new ArrayList<>();
+        List<Integer> warningsData = new ArrayList<>();
+        List<Integer> errorsData = new ArrayList<>();
+        
+        for (int i = 0; i < processedPackets.size(); i++) {
+            xData.add(String.valueOf(processedPackets.get(i)));
+            warningsData.add(cumulativeWarnings.get(i));
+            errorsData.add(cumulativeErrors.get(i));
+        }
+        
+        chart.addSeries("Предупреждения", xData, warningsData);
+        chart.addSeries("Ошибки", xData, errorsData);
+        
+        try {
+            byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
+            return new Image(new ByteArrayInputStream(pngBytes));
+        } catch (Exception e) {
+            System.err.println("Ошибка создания графика стабильности: " + e.getMessage());
+            return null;
+        }
     }
 
     public static void main(String[] args) {

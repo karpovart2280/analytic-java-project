@@ -44,6 +44,7 @@
             <artifactId>xchart</artifactId>
             <version>3.8.6</version>
         </dependency>
+
     </dependencies>
 
         <build>

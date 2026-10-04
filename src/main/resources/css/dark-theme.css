@@ -170,3 +170,22 @@
 .statistics-area .scroll-pane .viewport {
     -fx-background-color: #1e1e1e;
 }
+
+.statistics-area {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #ffffff;
+    -fx-font-family: "Consolas";
+    -fx-font-size: 13px;
+}
+
+.statistics-area .content {
+    -fx-background-color: #1e1e1e;
+}
+
+.statistics-area .scroll-pane {
+    -fx-background-color: #1e1e1e;
+}
+
+.statistics-area .scroll-pane .viewport {
+    -fx-background-color: #1e1e1e;
+}
