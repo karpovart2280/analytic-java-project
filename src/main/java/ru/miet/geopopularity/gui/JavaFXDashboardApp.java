@@ -13,6 +13,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.knowm.xchart.BitmapEncoder;
 import org.knowm.xchart.CategoryChart;
 import org.knowm.xchart.CategoryChartBuilder;
+import org.knowm.xchart.XYChart;
+import org.knowm.xchart.XYChartBuilder;
+import org.knowm.xchart.style.Styler;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -34,8 +37,10 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import ru.miet.geopopularity.dto.DataPacket;
@@ -52,6 +57,7 @@ import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
 import simulator.EnrichedTrafficEvent;
 import simulator.EventGenerator;
+
 
 public class JavaFXDashboardApp extends Application {
 
@@ -78,13 +84,25 @@ public class JavaFXDashboardApp extends Application {
 
     // Данные для графиков
     private List<Integer> processedPackets = new ArrayList<>();
-    private List<Long> processingTime = new ArrayList<>();
     private List<Integer> cumulativeWarnings = new ArrayList<>();
     private List<Integer> cumulativeErrors = new ArrayList<>();
 
     // UI компоненты для вкладки Graphics
-    private ImageView performanceChartView;
-    private ImageView stabilityChartView;
+    private InteractiveChartView stabilityChartView;
+
+    // Данные для графика активности по приложениям
+    private List<Integer> appProcessedPackets = new ArrayList<>();
+    private List<Integer> calculatorUsage = new ArrayList<>();
+    private List<Integer> galleryUsage = new ArrayList<>();
+    private List<Integer> databaseUsage = new ArrayList<>();
+
+    // Состояние переключателя вида графика активности
+    private boolean isCumulativeView = true; // Общий режим для всех графиков
+    private Label cumulativeModeLabel;       // Подпись "Накопительный"
+    private Label differentialModeLabel;     // Подпись "Дифференциальный"
+
+    // UI компонент для графика активности
+    private InteractiveChartView appActivityChartView;
     
     // Data
     private ObservableList<String> warningsData = FXCollections.observableArrayList();
@@ -180,135 +198,142 @@ public class JavaFXDashboardApp extends Application {
         return tab;
     }
 
-        private Tab createWarningsTab() {
-            Tab tab = new Tab();
-            
-            VBox content = new VBox(10);
-            content.setPadding(new Insets(15));
-            content.setStyle("-fx-background-color: #252525;");
-            
-            Label titleLabel = new Label("Warnings");
-            titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
-            
-            HBox filterBox = new HBox(10);
-            Label filterLabel = new Label("Фильтр:");
-            filterLabel.setStyle("-fx-text-fill: #ffffff;");
-            warningFilterCombo = new ComboBox<>();
-            warningFilterCombo.getItems().addAll("Все", "Конфликт IP/Адрес", "Только адрес", "Только IP");
-            warningFilterCombo.setValue("Все");
-            warningFilterCombo.setOnAction(e -> applyWarningFilter());
-            filterBox.getChildren().addAll(filterLabel, warningFilterCombo);
-            
-            warningsList = new ListView<>();
-            warningsList.setStyle("-fx-background-color: #1e1e1e;");
-            warningsList.setPrefHeight(400);
-
-            // Инициализация FilteredList и привязка к ListView
-            filteredWarnings = new FilteredList<>(warningsData, p -> true);
-            warningsList.setItems(filteredWarnings);
-
-            warningsList.setCellFactory(param -> new ListCell<String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                        setStyle("");
-                    } else {
-                        // Обрезаем служебный суффикс "|Категория" перед отображением
-                        String displayText = item.contains("|") 
-                            ? item.substring(0, item.lastIndexOf("|")) 
-                            : item;
-                        setText(displayText);
-                        setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
-                    }
+    private Tab createWarningsTab() {
+        Tab tab = new Tab();
+        
+        // === Заголовок ===
+        Label titleLabel = new Label("Warnings");
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
+        
+        // === Фильтр ===
+        Label filterLabel = new Label("Фильтр:");
+        filterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px;");
+        
+        warningFilterCombo = new ComboBox<>();
+        warningFilterCombo.getItems().addAll("Все", "Только IP", "Только адрес", "Конфликт", "Невалидный IP");
+        warningFilterCombo.setValue("Все");
+        warningFilterCombo.setStyle("-fx-background-color: #333333; -fx-text-fill: #ffffff;");
+        warningFilterCombo.setOnAction(e -> applyWarningFilter());
+        
+        HBox filterRow = new HBox(10);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
+        filterRow.getChildren().addAll(filterLabel, warningFilterCombo);
+        
+        // === ListView ===
+        warningsList = new ListView<>();
+        warningsList.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
+        
+        filteredWarnings = new FilteredList<>(warningsData, p -> true);
+        warningsList.setItems(filteredWarnings);
+        
+        warningsList.setCellFactory(param -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    String displayText = item.contains("|") 
+                        ? item.substring(0, item.lastIndexOf("|")) 
+                        : item;
+                    setText(displayText);
+                    setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
                 }
-            });
-            
-            // 1. Статичный заголовок мини-статистики
-            Label statsTitle = new Label("Статистика предупреждений:");
-            statsTitle.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px;");
-            
-            // 2. Динамический текст (присваиваем полю класса!)
-            warningStatsText = new Label("Всего: 0 | Конфликтов: 0 | Только IP: 0 | Только адрес: 0");
-            warningStatsText.setStyle("-fx-text-fill: #ffaa00; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
-            
-            content.getChildren().addAll(titleLabel, filterBox, warningsList, statsTitle, warningStatsText);
-            
-            ScrollPane scrollPane = new ScrollPane(content);
-            scrollPane.setFitToWidth(true);
-            scrollPane.setStyle("-fx-background-color: #252525;");
-            
-            tab.setContent(scrollPane);
-            tab.setText("Warnings");
-            tab.setClosable(false);
-            return tab;
-        }
+            }
+        });
+        
+        // === Статистика внизу ===
+        warningStatsText = new Label("Всего: 0 | Конфликтов: 0 | Только IP: 0 | Только адрес: 0");
+        warningStatsText.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: #aaaaaa; -fx-font-size: 12px; -fx-padding: 10;");
+        warningStatsText.setMaxWidth(Double.MAX_VALUE);
+        
+        // Верхняя часть: заголовок + фильтр + список
+        VBox topContainer = new VBox(10);
+        topContainer.setPadding(new Insets(10, 10, 5, 10));
+        topContainer.getChildren().addAll(titleLabel, filterRow, warningsList);
+        VBox.setVgrow(warningsList, Priority.ALWAYS);
+        topContainer.setStyle("-fx-background-color: #1e1e1e;");
+        
+        // BorderPane: центр = верхний контейнер, низ = статистика
+        BorderPane mainLayout = new BorderPane();
+        mainLayout.setCenter(topContainer);
+        mainLayout.setBottom(warningStatsText);
+        mainLayout.setStyle("-fx-background-color: #1e1e1e;");
+        
+        tab.setContent(mainLayout);
+        tab.setText("Warnings");
+        tab.setClosable(false);
+        return tab;
+    }
 
-        private Tab createErrorsTab() {
-            Tab tab = new Tab();
-            
-            VBox content = new VBox(10);
-            content.setPadding(new Insets(15));
-            content.setStyle("-fx-background-color: #252525;");
-            
-            Label titleLabel = new Label("Errors");
-            titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
-            
-            HBox filterBox = new HBox(10);
-            Label filterLabel = new Label("Фильтр:");
-            filterLabel.setStyle("-fx-text-fill: #ffffff;");
-            errorFilterCombo = new ComboBox<>();
-            errorFilterCombo.getItems().addAll("Все", "Невалидный IP", "Оба null", "Утечка IP", "Системная ошибка");
-            errorFilterCombo.setValue("Все");
-            errorFilterCombo.setOnAction(e -> applyErrorFilter());
-            filterBox.getChildren().addAll(filterLabel, errorFilterCombo);
-            
-            errorsList = new ListView<>();
-            errorsList.setStyle("-fx-background-color: #1e1e1e;");
-            errorsList.setPrefHeight(400);
-
-            // Инициализация FilteredList и привязка к ListView
-            filteredErrors = new FilteredList<>(errorsData, p -> true);
-            errorsList.setItems(filteredErrors);
-
-            errorsList.setCellFactory(param -> new ListCell<String>() {
-                @Override
-                protected void updateItem(String item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                        setStyle("");
-                    } else {
-                        // Обрезаем служебный суффикс "|Категория"
-                        String displayText = item.contains("|") 
-                            ? item.substring(0, item.lastIndexOf("|")) 
-                            : item;
-                        setText(displayText);
-                        setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
-                    }
+    private Tab createErrorsTab() {
+        Tab tab = new Tab();
+        
+        // === Заголовок ===
+        Label titleLabel = new Label("Errors");
+        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
+        
+        // === Фильтр ===
+        Label filterLabel = new Label("Фильтр:");
+        filterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px;");
+        
+        errorFilterCombo = new ComboBox<>();
+        errorFilterCombo.getItems().addAll("Все", "Оба null", "Невалидный IP", "Утечка IP", "Системные");
+        errorFilterCombo.setValue("Все");
+        errorFilterCombo.setStyle("-fx-background-color: #333333; -fx-text-fill: #ffffff;");
+        errorFilterCombo.setOnAction(e -> applyErrorFilter());
+        
+        HBox filterRow = new HBox(10);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
+        filterRow.getChildren().addAll(filterLabel, errorFilterCombo);
+        
+        // === ListView ===
+        errorsList = new ListView<>();
+        errorsList.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
+        
+        filteredErrors = new FilteredList<>(errorsData, p -> true);
+        errorsList.setItems(filteredErrors);
+        
+        errorsList.setCellFactory(param -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    String displayText = item.contains("|") 
+                        ? item.substring(0, item.lastIndexOf("|")) 
+                        : item;
+                    setText(displayText);
+                    setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
                 }
-            });
-            
-            // 1. Статичный заголовок мини-статистики
-            Label statsTitle = new Label("Статистика ошибок:");
-            statsTitle.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px;");
-            
-            // 2. Динамический текст (присваиваем полю класса!)
-            errorStatsText = new Label("Всего: 0 | Невалидный IP: 0 | Оба null: 0 | Утечка IP: 0 | Системные: 0");
-            errorStatsText.setStyle("-fx-text-fill: #ff4444; -fx-font-family: 'Consolas'; -fx-font-size: 12px;");
-            
-            content.getChildren().addAll(titleLabel, filterBox, errorsList, statsTitle, errorStatsText);
-            
-            ScrollPane scrollPane = new ScrollPane(content);
-            scrollPane.setFitToWidth(true);
-            scrollPane.setStyle("-fx-background-color: #252525;");
-            
-            tab.setContent(scrollPane);
-            tab.setText("Errors");
-            tab.setClosable(false);
-            return tab;
-        }
+            }
+        });
+        
+        // === Статистика внизу ===
+        errorStatsText = new Label("Всего: 0 | Невалидный IP: 0 | Оба null: 0 | Утечка IP: 0 | Системные: 0");
+        errorStatsText.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: #aaaaaa; -fx-font-size: 12px; -fx-padding: 10;");
+        errorStatsText.setMaxWidth(Double.MAX_VALUE);
+        
+        // === Собираем layout ===
+        VBox topContainer = new VBox(10);
+        topContainer.setPadding(new Insets(10, 10, 5, 10));
+        topContainer.getChildren().addAll(titleLabel, filterRow, errorsList);
+        VBox.setVgrow(errorsList, Priority.ALWAYS);
+        topContainer.setStyle("-fx-background-color: #1e1e1e;");
+        
+        BorderPane mainLayout = new BorderPane();
+        mainLayout.setCenter(topContainer);
+        mainLayout.setBottom(errorStatsText);
+        mainLayout.setStyle("-fx-background-color: #1e1e1e;");
+        
+        tab.setContent(mainLayout);
+        tab.setText("Errors");
+        tab.setClosable(false);
+        return tab;
+    }
 
     private Tab createControlTab() {
         Tab tab = new Tab();
@@ -365,37 +390,74 @@ public class JavaFXDashboardApp extends Application {
         return tab;
     }
 
-  private Tab createGraphicsTab() {
+    private Tab createGraphicsTab() {
         Tab tab = new Tab();
         
+        // Основной контейнер — растягивается на всю ширину
         VBox content = new VBox(15);
         content.setPadding(new Insets(15));
         content.setStyle("-fx-background-color: #252525;");
         
-        Label titleLabel = new Label("Графики производительности и стабильности");
+        Label titleLabel = new Label("Графики анализа данных");
         titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
         
-        Label performanceLabel = new Label("Производительность системы");
-        performanceLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
+        // === Переключатель режимов ===
+        Label modeTitle = new Label("Режим отображения:");
+        modeTitle.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 12px;");
         
-        performanceChartView = new ImageView();
-        performanceChartView.setFitWidth(800);
-        performanceChartView.setPreserveRatio(true);
-        performanceChartView.setStyle("-fx-background-color: #1e1e1e;");
+        cumulativeModeLabel = new Label("Накопительный");
+        cumulativeModeLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px; " +
+                                    "-fx-underline: true; -fx-cursor: hand; -fx-padding: 5 10 5 10;");
+        cumulativeModeLabel.setOnMouseClicked(e -> switchToCumulativeMode(true));
         
+        Label separator = new Label(" | ");
+        separator.setStyle("-fx-text-fill: #555555; -fx-font-size: 13px;");
+        
+        differentialModeLabel = new Label("Дифференциальный");
+        differentialModeLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 13px; " +
+                                        "-fx-cursor: hand; -fx-padding: 5 10 5 10;");
+        differentialModeLabel.setOnMouseClicked(e -> switchToCumulativeMode(false));
+        
+        HBox modeSelector = new HBox(5);
+        modeSelector.setAlignment(Pos.CENTER_LEFT);
+        modeSelector.getChildren().addAll(modeTitle, cumulativeModeLabel, separator, differentialModeLabel);
+        
+        // === График стабильности ===
         Label stabilityLabel = new Label("Стабильность обработки");
         stabilityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
         
-        stabilityChartView = new ImageView();
-        stabilityChartView.setFitWidth(800);
-        stabilityChartView.setPreserveRatio(true);
-        stabilityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        stabilityChartView = new InteractiveChartView();
+        stabilityChartView.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #444444; -fx-border-width: 1;");
+        stabilityChartView.setPrefSize(800, 400);
         
-        content.getChildren().addAll(titleLabel, performanceLabel, performanceChartView, 
-                                    stabilityLabel, stabilityChartView);
+        // Оборачиваем график в контейнер с ограниченной шириной
+        HBox stabilityContainer = new HBox(stabilityChartView);
+        stabilityContainer.setMaxWidth(800);
+        stabilityContainer.setAlignment(Pos.CENTER_LEFT);
+        
+        // === График активности по приложениям ===
+        Label appActivityLabel = new Label("Активность пользователя по приложениям");
+        appActivityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
+        
+        appActivityChartView = new InteractiveChartView();
+        appActivityChartView.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #444444; -fx-border-width: 1;");
+        appActivityChartView.setPrefSize(800, 400);
+        
+        HBox appActivityContainer = new HBox(appActivityChartView);
+        appActivityContainer.setMaxWidth(800);
+        appActivityContainer.setAlignment(Pos.CENTER_LEFT);
+        
+        // Собираем всё вместе — контент растягивается на всю ширину
+        content.getChildren().addAll(
+            titleLabel, 
+            modeSelector,
+            stabilityLabel, stabilityContainer,
+            appActivityLabel, appActivityContainer
+        );
         
         ScrollPane scrollPane = new ScrollPane(content);
-        scrollPane.setFitToWidth(true);
+        scrollPane.setFitToWidth(true);  // Фон растягивается на всю ширину
+        scrollPane.setFitToHeight(false);
         scrollPane.setStyle("-fx-background-color: #252525;");
         
         tab.setContent(scrollPane);
@@ -449,11 +511,20 @@ public class JavaFXDashboardApp extends Application {
             
             // Очищаем данные графиков
             processedPackets.clear();
-            processingTime.clear();
             cumulativeWarnings.clear();
             cumulativeErrors.clear();
-            if (performanceChartView != null) performanceChartView.setImage(null);
-            if (stabilityChartView != null) stabilityChartView.setImage(null);
+            if (stabilityChartView != null) stabilityChartView.resetZoom();
+            
+             // Очищаем данные графиков
+            appProcessedPackets.clear();
+            calculatorUsage.clear();
+            galleryUsage.clear();
+            databaseUsage.clear();
+            if (appActivityChartView != null) appActivityChartView.resetZoom();
+
+            if (appActivityChartView != null) {
+                appActivityChartView.resetZoom();
+            }
         });
         
         IpValidator ipValidator = new StubIpValidator();
@@ -598,14 +669,39 @@ public class JavaFXDashboardApp extends Application {
             
             if ((i + 1) % 50 == 0) {
                 final int finalI = i + 1;
-                long currentTime = System.currentTimeMillis();
+                
+                // Собираем данные для графиков производительности и стабильности
+                processedPackets.add(finalI);
+                cumulativeWarnings.add(warningCount.get());
+                cumulativeErrors.add(errorCount.get());
+                
+                // Собираем данные по приложениям (суммируем usage за последние 50 пакетов)
+                appProcessedPackets.add(finalI);
+                
+                int calcSum = 0, galSum = 0, dbSum = 0;
+                for (int j = Math.max(0, i - 49); j <= i; j++) {
+                    Map<String, Integer> usage = packets.get(j).moduleUsage();
+                    calcSum += usage.getOrDefault("calculator", 0);
+                    galSum += usage.getOrDefault("gallery", 0);
+                    dbSum += usage.getOrDefault("database", 0);
+                }
+                
+                // Накапливаем значения (чтобы график рос, как cumulative)
+                int prevCalc = calculatorUsage.isEmpty() ? 0 : calculatorUsage.get(calculatorUsage.size() - 1);
+                int prevGal = galleryUsage.isEmpty() ? 0 : galleryUsage.get(galleryUsage.size() - 1);
+                int prevDb = databaseUsage.isEmpty() ? 0 : databaseUsage.get(databaseUsage.size() - 1);
+                
+                calculatorUsage.add(prevCalc + calcSum);
+                galleryUsage.add(prevGal + galSum);
+                databaseUsage.add(prevDb + dbSum);
+                
+                Platform.runLater(() -> 
+                    updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
+                        scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
+                        scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
+                        scenarioIpLeakCount.get()));
                 
                 Platform.runLater(() -> {
-                    processedPackets.add(finalI);
-                    processingTime.add(currentTime - startTime);
-                    cumulativeWarnings.add(warningCount.get());
-                    cumulativeErrors.add(errorCount.get());
-                    
                     updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
                         scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
                         scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
@@ -645,19 +741,19 @@ public class JavaFXDashboardApp extends Application {
 
         StringBuilder sb = new StringBuilder();
         sb.append("Распределение по сценариям:\n");
-        sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d (%.1f%%)\n", 
+        sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d\t(%.1f%%)\n", 
                 match, 100.0 * match / totalPackets));
-        sb.append(String.format("[WARNING]\tТолько IP:\t\t%d (%.1f%%)\n", 
+        sb.append(String.format("[WARNING]\tТолько IP:\t\t%d\t(%.1f%%)\n", 
                 ipOnly, 100.0 * ipOnly / totalPackets));
-        sb.append(String.format("[WARNING]\tТолько адрес:\t\t%d (%.1f%%)\n", 
+        sb.append(String.format("[WARNING]\tТолько адрес:\t\t%d\t(%.1f%%)\n", 
                 addrOnly, 100.0 * addrOnly / totalPackets));
-        sb.append(String.format("[WARNING]\tКонфликт:\t\t%d (%.1f%%)\n", 
+        sb.append(String.format("[WARNING]\tКонфликт:\t\t%d\t(%.1f%%)\n", 
                 conflict, 100.0 * conflict / totalPackets));
-        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d (%.1f%%)\n", 
+        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d\t(%.1f%%)\n", 
                 invalidIp, 100.0 * invalidIp / totalPackets));
-        sb.append(String.format("[ERROR]\t\tОба null:\t\t%d (%.1f%%)\n\n", 
+        sb.append(String.format("[ERROR]\t\tОба null:\t\t%d\t(%.1f%%)\n\n", 
                 bothNull, 100.0 * bothNull / totalPackets));
-        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d (%.1f%%)\n\n", 
+        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d\t(%.1f%%)\n\n", 
             ipLeak, 100.0 * ipLeak / totalPackets));
         
         sb.append(String.format("Предупреждений: %d\n", warnings));
@@ -678,16 +774,7 @@ public class JavaFXDashboardApp extends Application {
             cityChartView.setImage(cityChartImage);
         }
 
-        // Обновляем графики производительности и стабильности
-        Image performanceChartImage = createPerformanceChartImage();
-        if (performanceChartView != null && performanceChartImage != null) {
-            performanceChartView.setImage(performanceChartImage);
-        }
-
-        Image stabilityChartImage = createStabilityChartImage();
-        if (stabilityChartView != null && stabilityChartImage != null) {
-            stabilityChartView.setImage(stabilityChartImage);
-        }
+        updateAllCharts();
 
         // Обновляем мини-статистику Warnings
         if (warningStatsText != null) {
@@ -883,93 +970,255 @@ public class JavaFXDashboardApp extends Application {
         }
     }
 
-    /**
-     * Создаёт график зависимости времени обработки от количества пакетов.
-     */
-    private Image createPerformanceChartImage() {
-        if (processedPackets.isEmpty()) {
-            return null;
+    private void updateAllCharts() {
+        // Обновляем график стабильности
+        if (stabilityChartView != null && !processedPackets.isEmpty()) {
+            List<Double> xData = new ArrayList<>();
+            List<List<Double>> ySeries = new ArrayList<>();
+            List<String> seriesNames = List.of("Предупреждения", "Ошибки");
+            
+            for (int i = 0; i < processedPackets.size(); i++) {
+                xData.add((double) processedPackets.get(i));
+            }
+            
+            List<Double> warnings = new ArrayList<>();
+            List<Double> errors = new ArrayList<>();
+            for (int i = 0; i < processedPackets.size(); i++) {
+                if (isCumulativeView) {
+                    warnings.add((double) cumulativeWarnings.get(i));
+                    errors.add((double) cumulativeErrors.get(i));
+                } else {
+                    int warnDiff = cumulativeWarnings.get(i) - (i > 0 ? cumulativeWarnings.get(i - 1) : 0);
+                    int errDiff = cumulativeErrors.get(i) - (i > 0 ? cumulativeErrors.get(i - 1) : 0);
+                    warnings.add((double) warnDiff);
+                    errors.add((double) errDiff);
+                }
+            }
+            
+            ySeries.add(warnings);
+            ySeries.add(errors);
+            
+            stabilityChartView.initialize(xData, ySeries, seriesNames, this::generateStabilityChart);
         }
         
-        CategoryChart chart = new CategoryChartBuilder()
-                .width(800)
-                .height(350)
-                .title("Производительность: время обработки от количества пакетов")
-                .xAxisTitle("Обработано пакетов")
-                .yAxisTitle("Время (мс)")
-                .build();
-        
-        // Настройка стиля для тёмной темы
-        chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
-        chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
-        chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
-        chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
-        chart.getStyler().setLegendVisible(true);
-        chart.getStyler().setXAxisLabelRotation(45);
-        
-        // Добавляем данные
-        List<String> xData = new ArrayList<>();
-        List<Long> yData = new ArrayList<>();
-        
-        for (int i = 0; i < processedPackets.size(); i++) {
-            xData.add(String.valueOf(processedPackets.get(i)));
-            yData.add(processingTime.get(i));
-        }
-        
-        chart.addSeries("Время обработки (мс)", xData, yData);
-        
-        try {
-            byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
-            return new Image(new ByteArrayInputStream(pngBytes));
-        } catch (Exception e) {
-            System.err.println("Ошибка создания графика производительности: " + e.getMessage());
-            return null;
+        // Обновляем график активности
+        if (appActivityChartView != null && !appProcessedPackets.isEmpty()) {
+            List<Double> xData = new ArrayList<>();
+            List<List<Double>> ySeries = new ArrayList<>();
+            List<String> seriesNames = List.of("Calculator", "Gallery", "Database");
+            
+            for (int i = 0; i < appProcessedPackets.size(); i++) {
+                xData.add((double) appProcessedPackets.get(i));
+            }
+            
+            List<Double> calc = new ArrayList<>();
+            List<Double> gal = new ArrayList<>();
+            List<Double> db = new ArrayList<>();
+            for (int i = 0; i < appProcessedPackets.size(); i++) {
+                if (isCumulativeView) {
+                    calc.add((double) calculatorUsage.get(i));
+                    gal.add((double) galleryUsage.get(i));
+                    db.add((double) databaseUsage.get(i));
+                } else {
+                    int calcDiff = calculatorUsage.get(i) - (i > 0 ? calculatorUsage.get(i - 1) : 0);
+                    int galDiff = galleryUsage.get(i) - (i > 0 ? galleryUsage.get(i - 1) : 0);
+                    int dbDiff = databaseUsage.get(i) - (i > 0 ? databaseUsage.get(i - 1) : 0);
+                    calc.add((double) calcDiff);
+                    gal.add((double) galDiff);
+                    db.add((double) dbDiff);
+                }
+            }
+            
+            ySeries.add(calc);
+            ySeries.add(gal);
+            ySeries.add(db);
+            
+            appActivityChartView.initialize(xData, ySeries, seriesNames, this::generateAppActivityChart);
         }
     }
 
     /**
-     * Создаёт график накопительного количества ошибок и предупреждений.
+     * Обновляет визуальное выделение активной подписи режима.
+     * Активная подпись подчеркивается белой тонкой линией.
      */
-    private Image createStabilityChartImage() {
-        if (processedPackets.isEmpty()) {
-            return null;
+    private void updateModeLabelsStyle() {
+        if (cumulativeModeLabel != null) {
+            if (isCumulativeView) {
+                cumulativeModeLabel.setStyle(
+                    "-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px; " +
+                    "-fx-underline: true; -fx-cursor: hand; -fx-padding: 5 10 5 10;");
+            } else {
+                cumulativeModeLabel.setStyle(
+                    "-fx-text-fill: #aaaaaa; -fx-font-size: 13px; " +
+                    "-fx-cursor: hand; -fx-padding: 5 10 5 10;");
+            }
         }
         
-        CategoryChart chart = new CategoryChartBuilder()
+        if (differentialModeLabel != null) {
+            if (!isCumulativeView) {
+                differentialModeLabel.setStyle(
+                    "-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 13px; " +
+                    "-fx-underline: true; -fx-cursor: hand; -fx-padding: 5 10 5 10;");
+            } else {
+                differentialModeLabel.setStyle(
+                    "-fx-text-fill: #aaaaaa; -fx-font-size: 13px; " +
+                    "-fx-cursor: hand; -fx-padding: 5 10 5 10;");
+            }
+        }
+    }
+
+    /**
+     * Переключает режим отображения графиков и обновляет UI.
+     */
+    private void switchToCumulativeMode(boolean cumulative) {
+        if (isCumulativeView == cumulative) {
+            return; // Режим уже активен, ничего не делаем
+        }
+        
+        isCumulativeView = cumulative;
+        updateModeLabelsStyle();
+        updateAllCharts();
+    }
+
+    /**
+ * Генерирует график стабильности для заданного диапазона X.
+ */
+private Image generateStabilityChart(double xMin, double xMax) {
+    if (processedPackets.isEmpty()) return null;
+    
+    // Фильтруем данные по диапазону
+    List<Double> filteredX = new ArrayList<>();
+    List<Double> filteredWarnings = new ArrayList<>();
+    List<Double> filteredErrors = new ArrayList<>();
+    
+    for (int i = 0; i < processedPackets.size(); i++) {
+        double x = processedPackets.get(i);
+        if (x >= xMin && x <= xMax) {
+            filteredX.add(x);
+            
+            if (isCumulativeView) {
+                filteredWarnings.add((double) cumulativeWarnings.get(i));
+                filteredErrors.add((double) cumulativeErrors.get(i));
+            } else {
+                int warnDiff = cumulativeWarnings.get(i) - (i > 0 ? cumulativeWarnings.get(i - 1) : 0);
+                int errDiff = cumulativeErrors.get(i) - (i > 0 ? cumulativeErrors.get(i - 1) : 0);
+                filteredWarnings.add((double) warnDiff);
+                filteredErrors.add((double) errDiff);
+            }
+        }
+    }
+    
+    if (filteredX.isEmpty()) return null;
+    
+    String chartTitle = isCumulativeView ? 
+            "Стабильность: накопительные ошибки и предупреждения" : 
+            "Стабильность: ошибки и предупреждения по интервалам";
+
+    XYChart chart = new XYChartBuilder()
+            .width(800)
+            .height(400)
+            .title(chartTitle)
+            .xAxisTitle("Обработано пакетов")
+            .yAxisTitle(isCumulativeView ? "Накопительное количество" : "Количество за интервал")
+            .build();
+    
+    chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
+    chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
+    chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
+    chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
+    chart.getStyler().setLegendVisible(true);
+    chart.getStyler().setLegendPosition(Styler.LegendPosition.InsideNE);
+    chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50));
+    chart.getStyler().setLegendBorderColor(new java.awt.Color(80, 80, 80));
+    
+    chart.getStyler().setSeriesColors(new java.awt.Color[]{
+            new java.awt.Color(255, 170, 0),
+            new java.awt.Color(255, 68, 68)
+    });
+    
+    chart.getStyler().setMarkerSize(5);
+    
+    chart.addSeries("Предупреждения", filteredX, filteredWarnings);
+    chart.addSeries("Ошибки", filteredX, filteredErrors);
+    
+    try {
+        byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
+        return new javafx.scene.image.Image(new ByteArrayInputStream(pngBytes));
+    } catch (Exception e) {
+        return null;
+    }
+}
+
+    /**
+     * Генерирует график активности для заданного диапазона X.
+     */
+    private Image generateAppActivityChart(double xMin, double xMax) {
+        if (appProcessedPackets.isEmpty()) return null;
+        
+        List<Double> filteredX = new ArrayList<>();
+        List<Double> filteredCalc = new ArrayList<>();
+        List<Double> filteredGal = new ArrayList<>();
+        List<Double> filteredDb = new ArrayList<>();
+        
+        for (int i = 0; i < appProcessedPackets.size(); i++) {
+            double x = appProcessedPackets.get(i);
+            if (x >= xMin && x <= xMax) {
+                filteredX.add(x);
+                
+                if (isCumulativeView) {
+                    filteredCalc.add((double) calculatorUsage.get(i));
+                    filteredGal.add((double) galleryUsage.get(i));
+                    filteredDb.add((double) databaseUsage.get(i));
+                } else {
+                    int calcDiff = calculatorUsage.get(i) - (i > 0 ? calculatorUsage.get(i - 1) : 0);
+                    int galDiff = galleryUsage.get(i) - (i > 0 ? galleryUsage.get(i - 1) : 0);
+                    int dbDiff = databaseUsage.get(i) - (i > 0 ? databaseUsage.get(i - 1) : 0);
+                    filteredCalc.add((double) calcDiff);
+                    filteredGal.add((double) galDiff);
+                    filteredDb.add((double) dbDiff);
+                }
+            }
+        }
+        
+        if (filteredX.isEmpty()) return null;
+        
+        String chartTitle = isCumulativeView ? 
+                "Активность пользователя по приложениям (Накопительно)" : 
+                "Активность пользователя по приложениям (По интервалам)";
+
+        XYChart chart = new XYChartBuilder()
                 .width(800)
-                .height(350)
-                .title("Стабильность: накопительные ошибки и предупреждения")
+                .height(400)
+                .title(chartTitle)
                 .xAxisTitle("Обработано пакетов")
-                .yAxisTitle("Количество")
+                .yAxisTitle(isCumulativeView ? "Общее использование" : "Использование за интервал")
                 .build();
         
-        // Настройка стиля для тёмной темы
         chart.getStyler().setChartBackgroundColor(new java.awt.Color(30, 30, 30));
         chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
         chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
         chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
         chart.getStyler().setLegendVisible(true);
-        chart.getStyler().setXAxisLabelRotation(45);
+        chart.getStyler().setLegendPosition(Styler.LegendPosition.InsideNE);
+        chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50));
+        chart.getStyler().setLegendBorderColor(new java.awt.Color(80, 80, 80));
         
-        // Добавляем данные
-        List<String> xData = new ArrayList<>();
-        List<Integer> warningsData = new ArrayList<>();
-        List<Integer> errorsData = new ArrayList<>();
+        chart.getStyler().setSeriesColors(new java.awt.Color[]{
+                new java.awt.Color(0, 120, 212),
+                new java.awt.Color(255, 68, 68),
+                new java.awt.Color(0, 204, 102)
+        });
         
-        for (int i = 0; i < processedPackets.size(); i++) {
-            xData.add(String.valueOf(processedPackets.get(i)));
-            warningsData.add(cumulativeWarnings.get(i));
-            errorsData.add(cumulativeErrors.get(i));
-        }
+        chart.getStyler().setMarkerSize(5);
         
-        chart.addSeries("Предупреждения", xData, warningsData);
-        chart.addSeries("Ошибки", xData, errorsData);
+        chart.addSeries("Calculator", filteredX, filteredCalc);
+        chart.addSeries("Gallery", filteredX, filteredGal);
+        chart.addSeries("Database", filteredX, filteredDb);
         
         try {
             byte[] pngBytes = BitmapEncoder.getBitmapBytes(chart, BitmapEncoder.BitmapFormat.PNG);
-            return new Image(new ByteArrayInputStream(pngBytes));
+            return new javafx.scene.image.Image(new ByteArrayInputStream(pngBytes));
         } catch (Exception e) {
-            System.err.println("Ошибка создания графика стабильности: " + e.getMessage());
             return null;
         }
     }

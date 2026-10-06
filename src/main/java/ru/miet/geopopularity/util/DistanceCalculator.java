@@ -2,7 +2,7 @@ package ru.miet.geopopularity.util;
 
 /**
  * Утилита для расчета расстояния между двумя географическими точками.
- * Использует формулу гаверсинусов (Haversine formula) для расчета по сфере.
+ * Использует формулу гаверсинусов (Haversine formul) для расчета по сфере.
  */
 public class DistanceCalculator {
 
