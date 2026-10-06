@@ -2,7 +2,6 @@ package ru.miet.geopopularity.gui;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -48,6 +47,21 @@ import simulator.EventGenerator;
 
 public class JavaFXDashboardApp extends Application {
 
+    // Буфер для лог-записей
+    private static class LogEntry {
+        final String device;
+        final String message;
+        final String category;
+        LogEntry(String device, String message, String category) {
+            this.device = device;
+            this.message = message;
+            this.category = category;
+        }
+    }
+
+    private final List<LogEntry> pendingWarnings = new ArrayList<>();
+    private final List<LogEntry> pendingErrors = new ArrayList<>();
+
     private AppErrLog errLog;
     private LocationResolver resolver;
     private volatile boolean isRunning = false;
@@ -72,6 +86,9 @@ public class JavaFXDashboardApp extends Application {
     private Label errorStatsText;
     private InteractiveChartView stabilityChartView;
     private InteractiveChartView appActivityChartView;
+    private boolean isGraphicsTabVisible = false;
+    private ScrollPane statisticsScrollPane;
+
     
     // Состояние переключателя вида графика
     private boolean isCumulativeView = true;
@@ -95,6 +112,14 @@ public class JavaFXDashboardApp extends Application {
             createGraphicsTab(),
             createControlTab()
         );
+
+        // Отслеживаем переключение вкладок для оптимизации отрисовки графиков
+        tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+            isGraphicsTabVisible = (newTab != null && "Graphics".equals(newTab.getText()));
+            if (isGraphicsTabVisible) {
+                updateAllCharts(); // Перерисовать при переходе на вкладку
+            }
+        });
         
         Scene scene = new Scene(tabPane, 1200, 800);
         java.net.URL cssUrl = getClass().getResource("/css/dark-theme.css");
@@ -123,19 +148,26 @@ public class JavaFXDashboardApp extends Application {
         statisticsLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
         statisticsLabel.setWrapText(true);
         statisticsLabel.setMaxWidth(Double.MAX_VALUE);
+        statisticsLabel.setMinHeight(500); // Увеличиваем минимальную высоту
+        statisticsLabel.setMaxHeight(Double.MAX_VALUE); // Разрешаем расти
         
         cityChartView = new ImageView();
         cityChartView.setFitWidth(800);
         cityChartView.setPreserveRatio(true);
         cityChartView.setStyle("-fx-background-color: #1e1e1e;");
         
-        content.getChildren().addAll(titleLabel, statisticsLabel, cityChartView);
+        // Оборачиваем label в VBox с приоритетом роста
+        VBox statsContainer = new VBox(statisticsLabel);
+        VBox.setVgrow(statisticsLabel, Priority.ALWAYS);
         
-        ScrollPane scrollPane = new ScrollPane(content);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: #252525;");
+        content.getChildren().addAll(titleLabel, statsContainer, cityChartView);
         
-        tab.setContent(scrollPane);
+        statisticsScrollPane = new ScrollPane(content);
+        statisticsScrollPane.setFitToWidth(true);
+        statisticsScrollPane.setFitToHeight(true);
+        statisticsScrollPane.setStyle("-fx-background-color: #252525;");
+
+        tab.setContent(statisticsScrollPane);
         return tab;
     }
 
@@ -162,6 +194,7 @@ public class JavaFXDashboardApp extends Application {
         filterRow.setAlignment(Pos.CENTER_LEFT);
         
         warningsList = new ListView<>();
+        warningsList.setFixedCellSize(24); // Фиксированная высота ячейки = виртуализация
         warningsList.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
         warningsList.setItems(state.filteredWarnings);
         warningsList.setCellFactory(param -> new ListCell<>() {
@@ -219,6 +252,7 @@ public class JavaFXDashboardApp extends Application {
         filterRow.setAlignment(Pos.CENTER_LEFT);
         
         errorsList = new ListView<>();
+        errorsList.setFixedCellSize(24);
         errorsList.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
         errorsList.setItems(state.filteredErrors);
         errorsList.setCellFactory(param -> new ListCell<>() {
@@ -418,6 +452,10 @@ public class JavaFXDashboardApp extends Application {
             errorsList.getItems().clear();
             if (stabilityChartView != null) stabilityChartView.resetZoom();
             if (appActivityChartView != null) appActivityChartView.resetZoom();
+
+            // Очищаем буферы
+            pendingWarnings.clear();
+            pendingErrors.clear();
         });
         
         IpValidator ipValidator = new StubIpValidator();
@@ -459,7 +497,14 @@ public class JavaFXDashboardApp extends Application {
         }
         
         long startTime = System.currentTimeMillis();
-        long delayPerPacket = 10000L / packets.size();
+
+        // Вычисляем задержку на пакет (для ~25 секунд общего времени)
+        long delayPerPacket = BatchUpdateCalculator.calculateDelayPerPacket(packets.size());
+
+        // Вычисляем интервал обновления UI (~25 обновлений за батч)
+        int updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size());
+
+        System.out.println("[OPTIMIZATION] " + BatchUpdateCalculator.describeStrategy(packets.size(), delayPerPacket, updateInterval));
         
         for (int i = 0; i < packets.size() && isRunning; i++) {
             DataPacket packet = packets.get(i);
@@ -469,14 +514,15 @@ public class JavaFXDashboardApp extends Application {
                 boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
                 
                 if (hasInvalidIp) {
-                    Platform.runLater(() -> addError(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
+                    // Добавляем в локальный буфер, а не сразу в UI
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
                     errorCount.incrementAndGet();
                     scenarioInvalidIpCount.incrementAndGet();
                     continue;
                 }
                 
                 if (bothNull) {
-                    Platform.runLater(() -> addError(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
                     errorCount.incrementAndGet();
                     scenarioBothNullCount.incrementAndGet();
                     continue;
@@ -484,7 +530,7 @@ public class JavaFXDashboardApp extends Application {
                 
                 if (checkIpLeak(packet)) {
                     scenarioIpLeakCount.incrementAndGet();
-                    Platform.runLater(() -> addError(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
                     errorCount.incrementAndGet();
                 }
                 
@@ -499,8 +545,7 @@ public class JavaFXDashboardApp extends Application {
                 Platform.runLater(() -> state.cityStats.merge(city, 1, Integer::sum));
                 
                 if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
-                    String message = String.format("Несовпадение локации: IP=%s, адрес=%s", packet.ipAddress(), packet.rawAddress());
-                    Platform.runLater(() -> addWarning(packet.deviceId(), message, "Конфликт IP/Адрес"));
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
                     warningCount.incrementAndGet();
                     scenarioConflictCount.incrementAndGet();
                 } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
@@ -508,15 +553,15 @@ public class JavaFXDashboardApp extends Application {
                 }
                 
                 if (packet.rawAddress() == null && packet.ipAddress() != null) {
-                    Platform.runLater(() -> addWarning(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
                     warningCount.incrementAndGet();
                 } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                    Platform.runLater(() -> addWarning(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
                     warningCount.incrementAndGet();
                 }
                 
             } catch (Exception e) {
-                Platform.runLater(() -> addError(packet.deviceId(), e.getMessage(), "Системная ошибка"));
+                pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
                 errorCount.incrementAndGet();
             }
             
@@ -526,17 +571,23 @@ public class JavaFXDashboardApp extends Application {
                 Thread.currentThread().interrupt();
                 break;
             }
+
+            // updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size(), delayPerPacket);
+            // System.out.println("[DEBUG] totalPackets=" + packets.size() + ", delayPerPacket=" + delayPerPacket + ", updateInterval=" + updateInterval);
             
-            if ((i + 1) % 50 == 0) {
+            if ((i + 1) % updateInterval == 0) {
                 final int finalI = i + 1;
                 
+                // Собираем данные для графиков
                 state.processedPackets.add(finalI);
                 state.cumulativeWarnings.add(warningCount.get());
                 state.cumulativeErrors.add(errorCount.get());
                 
                 state.appProcessedPackets.add(finalI);
                 int calcSum = 0, galSum = 0, dbSum = 0;
-                for (int j = Math.max(0, i - 49); j <= i; j++) {
+                
+                int startJ = Math.max(0, i - updateInterval + 1);
+                for (int j = startJ; j <= i; j++) {
                     Map<String, Integer> usage = packets.get(j).moduleUsage();
                     calcSum += usage.getOrDefault("calculator", 0);
                     galSum += usage.getOrDefault("gallery", 0);
@@ -551,74 +602,147 @@ public class JavaFXDashboardApp extends Application {
                 state.galleryUsage.add(prevGal + galSum);
                 state.databaseUsage.add(prevDb + dbSum);
                 
-                Platform.runLater(() -> updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
-                        scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
-                        scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
-                        scenarioIpLeakCount.get()));
+                // Сбрасываем буферы лог-записей в локальные копии для безопасной передачи в UI-поток
+                final List<LogEntry> warningsToFlush = new ArrayList<>(pendingWarnings);
+                final List<LogEntry> errorsToFlush = new ArrayList<>(pendingErrors);
+                pendingWarnings.clear();
+                pendingErrors.clear();
+                
+                Platform.runLater(() -> {
+                    // Добавляем накопленные записи в исходные списки
+                    if (!warningsToFlush.isEmpty()) {
+                        String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                        for (LogEntry entry : warningsToFlush) {
+                            state.warningsData.add(String.format("[%s] %s: %s |%s", 
+                                timestamp, entry.device, entry.message, entry.category));
+                        }
+                    }
+                    
+                    if (!errorsToFlush.isEmpty()) {
+                        String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                        for (LogEntry entry : errorsToFlush) {
+                            state.errorsData.add(String.format("[%s] %s: %s |%s", 
+                                timestamp, entry.device, entry.message, entry.category));
+                        }
+                    }
+                    
+                    // Обновляем статистику
+                    updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
+                            scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
+                            scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
+                            scenarioIpLeakCount.get());
+                });
             }
         }
-        
+
+        // === ЗАВЕРШЕНИЕ ОБРАБОТКИ ===
+
+        // 1. Забираем остатки из буферов, которые не попали в последний интервал
+        final List<LogEntry> remainingWarnings = new ArrayList<>(pendingWarnings);
+        final List<LogEntry> remainingErrors = new ArrayList<>(pendingErrors);
+        pendingWarnings.clear();
+        pendingErrors.clear();
+
         long endTime = System.currentTimeMillis();
+        final long processingTime = endTime - startTime;
+
+        // 2. Отправляем всё в UI-поток
         Platform.runLater(() -> {
+            // Добавляем последние записи в исходные списки
+            if (!remainingWarnings.isEmpty()) {
+                String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                for (LogEntry entry : remainingWarnings) {
+                    state.warningsData.add(String.format("[%s] %s: %s |%s", 
+                        timestamp, entry.device, entry.message, entry.category));
+                }
+            }
+            
+            if (!remainingErrors.isEmpty()) {
+                String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                for (LogEntry entry : remainingErrors) {
+                    state.errorsData.add(String.format("[%s] %s: %s |%s", 
+                        timestamp, entry.device, entry.message, entry.category));
+                }
+            }
+            
+            // 3. Финальное обновление статистики
             updateStatistics(packets.size(), packets.size(), warningCount.get(), errorCount.get(),
                     scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
-                    scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(), scenarioIpLeakCount.get());
+                    scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
+                    scenarioIpLeakCount.get());
             
-            StringBuilder finalText = new StringBuilder(statisticsLabel.getText());
-            finalText.append("\n=== Обработка завершена ===\n");
-            finalText.append("Время: ").append(endTime - startTime).append(" мс\n");
-            finalText.append("Обработано: ").append(packets.size()).append(" пакетов\n");
-            finalText.append("Предупреждений: ").append(warningCount.get()).append("\n");
-            finalText.append("Ошибок: ").append(errorCount.get()).append("\n");
-            statisticsLabel.setText(finalText.toString());
+            // 4. Добавляем итоговое время через вложенный Platform.runLater
+            Platform.runLater(() -> {
+                String currentText = statisticsLabel.getText();
+                if (currentText != null && !currentText.isEmpty()) {
+                    statisticsLabel.setText(currentText + String.format("\nВремя: %d мс\n", processingTime));
+                }
+            });
         });
     }
 
-    private void addWarning(String device, String message, String category) {
-        state.warningsData.add(String.format("[%s] %s: %s |%s", new java.text.SimpleDateFormat("HH:mm:ss").format(new Date()), device, message, category));
-    }
-
-    private void addError(String device, String message, String category) {
-        state.errorsData.add(String.format("[%s] %s: %s |%s", new java.text.SimpleDateFormat("HH:mm:ss").format(new Date()), device, message, category));
-    }
-
     private void updateStatistics(int processed, int totalPackets, int warnings, int errors,
-                                  int match, int ipOnly, int addrOnly, int conflict, int invalidIp, int bothNull, int ipLeak) {
+                                int match, int ipOnly, int addrOnly, int conflict, 
+                                int invalidIp, int bothNull, int ipLeak) {
+        
         StringBuilder sb = new StringBuilder();
         sb.append("Распределение по сценариям:\n");
-        sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d\t(%.1f%%)\n", match, 100.0 * match / totalPackets));
-        sb.append(String.format("[WARNING]\tТолько IP:\t\t%d\t(%.1f%%)\n", ipOnly, 100.0 * ipOnly / totalPackets));
-        sb.append(String.format("[WARNING]\tТолько адрес:\t\t%d\t(%.1f%%)\n", addrOnly, 100.0 * addrOnly / totalPackets));
-        sb.append(String.format("[WARNING]\tКонфликт:\t\t%d\t(%.1f%%)\n", conflict, 100.0 * conflict / totalPackets));
-        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d\t(%.1f%%)\n", invalidIp, 100.0 * invalidIp / totalPackets));
-        sb.append(String.format("[ERROR]\t\tОба null:\t\t%d\t(%.1f%%)\n\n", bothNull, 100.0 * bothNull / totalPackets));
-        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d\t(%.1f%%)\n\n", ipLeak, 100.0 * ipLeak / totalPackets));
-        
-        sb.append(String.format("Предупреждений: %d\n", warnings));
-        sb.append(String.format("Ошибок: %d\n\n", errors));
+        sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d\t(%.1f%%)\n", 
+                match, totalPackets > 0 ? 100.0 * match / totalPackets : 0.0));
+        sb.append(String.format("[WARNING]\tТолько IP:\t\t%d\t(%.1f%%)\n", 
+                ipOnly, totalPackets > 0 ? 100.0 * ipOnly / totalPackets : 0.0));
+        sb.append(String.format("[WARNING]\tТолько адрес:\t\t%d\t(%.1f%%)\n", 
+                addrOnly, totalPackets > 0 ? 100.0 * addrOnly / totalPackets : 0.0));
+        sb.append(String.format("[WARNING]\tКонфликт:\t\t%d\t(%.1f%%)\n", 
+                conflict, totalPackets > 0 ? 100.0 * conflict / totalPackets : 0.0));
+        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d\t(%.1f%%)\n", 
+                invalidIp, totalPackets > 0 ? 100.0 * invalidIp / totalPackets : 0.0));
+        sb.append(String.format("[ERROR]\t\tОба null:\t\t%d\t(%.1f%%)\n", 
+                bothNull, totalPackets > 0 ? 100.0 * bothNull / totalPackets : 0.0));
+        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d\t(%.1f%%)\n\n", 
+                ipLeak, totalPackets > 0 ? 100.0 * ipLeak / totalPackets : 0.0));
         
         sb.append("Распределение по городам (Топ-10):\n");
         state.cityStats.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .limit(10)
-                .forEach(entry -> sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
+                .forEach(entry -> 
+                    sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
         
-        statisticsLabel.setText(sb.toString());
+        // REAL-TIME ИНФОРМАЦИЯ
+        sb.append(String.format("\nОбработано: %d/%d пакетов\n", processed, totalPackets));
+        sb.append(String.format("Предупреждений: %d\n", warnings));
+        sb.append(String.format("Ошибок: %d\n", errors));
+        
+        // Устанавливаем текст
+        Platform.runLater(() -> {
+            statisticsLabel.setText(sb.toString());
+        });
 
+        // Обновляем график по городам
         Image cityChartImage = ChartFactory.createCityBarChartImage(state.cityStats);
         if (cityChartView != null && cityChartImage != null) {
             cityChartView.setImage(cityChartImage);
         }
 
-        updateAllCharts();
+        // Обновляем графики только если вкладка активна
+        if (isGraphicsTabVisible) {
+            updateAllCharts();
+        }
 
+        // Обновляем мини-статистику Warnings
         if (warningStatsText != null) {
-            warningStatsText.setText(String.format("Всего: %d | Конфликтов: %d | Только IP: %d | Только адрес: %d", warnings, conflict, ipOnly, addrOnly));
+            warningStatsText.setText(String.format(
+                "Всего: %d | Конфликтов: %d | Только IP: %d | Только адрес: %d",
+                warnings, conflict, ipOnly, addrOnly));
         }
         
+        // Обновляем мини-статистику Errors
         if (errorStatsText != null) {
             int systemicErrors = errors - invalidIp - bothNull - ipLeak;
-            errorStatsText.setText(String.format("Всего: %d | Невалидный IP: %d | Оба null: %d | Утечка IP: %d | Системные: %d", errors, invalidIp, bothNull, ipLeak, systemicErrors));
+            errorStatsText.setText(String.format(
+                "Всего: %d | Невалидный IP: %d | Оба null: %d | Утечка IP: %d | Системные: %d",
+                errors, invalidIp, bothNull, ipLeak, systemicErrors));
         }
     }
 
