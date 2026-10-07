@@ -1,7 +1,6 @@
 package ru.miet.geopopularity.gui;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +16,7 @@ public class DashboardState {
     public FilteredList<String> filteredErrors;
     
     // Данные для статистики
-    public final Map<String, Integer> cityStats = new HashMap<>();
+    public final Map<String, Integer> cityStats = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Данные для графиков стабильности
     public final List<Integer> processedPackets = new ArrayList<>();

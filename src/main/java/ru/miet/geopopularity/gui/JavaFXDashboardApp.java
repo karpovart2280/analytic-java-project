@@ -498,79 +498,68 @@ public class JavaFXDashboardApp extends Application {
         
         long startTime = System.currentTimeMillis();
 
-        // Вычисляем задержку на пакет (для ~25 секунд общего времени)
-        long delayPerPacket = BatchUpdateCalculator.calculateDelayPerPacket(packets.size());
-
-        // Вычисляем интервал обновления UI (~25 обновлений за батч)
+        // Вычисляем параметры для плавного UI (без задержки на каждый пакет)
         int updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size());
+        long stepDelay = BatchUpdateCalculator.calculateStepDelay(packets.size(), updateInterval);
 
-        System.out.println("[OPTIMIZATION] " + BatchUpdateCalculator.describeStrategy(packets.size(), delayPerPacket, updateInterval));
+        System.out.println("[OPTIMIZATION] " + BatchUpdateCalculator.describeStrategy(packets.size(), updateInterval, stepDelay));
         
         for (int i = 0; i < packets.size() && isRunning; i++) {
             DataPacket packet = packets.get(i);
             
-            try {
-                boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
-                boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
-                
-                if (hasInvalidIp) {
-                    // Добавляем в локальный буфер, а не сразу в UI
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
-                    errorCount.incrementAndGet();
-                    scenarioInvalidIpCount.incrementAndGet();
-                    continue;
-                }
-                
-                if (bothNull) {
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
-                    errorCount.incrementAndGet();
-                    scenarioBothNullCount.incrementAndGet();
-                    continue;
-                }
-                
-                if (checkIpLeak(packet)) {
-                    scenarioIpLeakCount.incrementAndGet();
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
-                    errorCount.incrementAndGet();
-                }
-                
-                if (packet.ipAddress() != null && packet.rawAddress() == null) {
-                    scenarioIpOnlyCount.incrementAndGet();
-                } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                    scenarioAddrOnlyCount.incrementAndGet();
-                }
-                
-                GeoLocation location = resolver.resolve(packet);
-                String city = location.city();
-                Platform.runLater(() -> state.cityStats.merge(city, 1, Integer::sum));
-                
-                if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
-                    warningCount.incrementAndGet();
-                    scenarioConflictCount.incrementAndGet();
-                } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
-                    scenarioMatchCount.incrementAndGet();
-                }
-                
-                if (packet.rawAddress() == null && packet.ipAddress() != null) {
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
-                    warningCount.incrementAndGet();
-                } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
-                    warningCount.incrementAndGet();
-                }
-                
-            } catch (Exception e) {
-                pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
+        try {
+            boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
+            boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
+            
+            if (hasInvalidIp) {
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
+                errorCount.incrementAndGet();
+                scenarioInvalidIpCount.incrementAndGet();
+                continue;
+            }
+            
+            if (bothNull) {
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
+                errorCount.incrementAndGet();
+                scenarioBothNullCount.incrementAndGet();
+                continue;
+            }
+            
+            if (checkIpLeak(packet)) {
+                scenarioIpLeakCount.incrementAndGet();
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
                 errorCount.incrementAndGet();
             }
             
-            try {
-                Thread.sleep(delayPerPacket);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
+            // Определяем сценарий ДО resolver, чтобы не делать лишнюю работу
+            if (packet.ipAddress() != null && packet.rawAddress() == null) {
+                scenarioIpOnlyCount.incrementAndGet();
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
+                warningCount.incrementAndGet();
+            } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
+                scenarioAddrOnlyCount.incrementAndGet();
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
+                warningCount.incrementAndGet();
             }
+            
+            GeoLocation location = resolver.resolve(packet);
+            String city = location.city();
+            
+            // БЕЗОПАСНОЕ и быстрое обновление без Platform.runLater
+            state.cityStats.merge(city, 1, Integer::sum);
+            
+            if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: IP=" + packet.ipAddress() + ", адрес=" + packet.rawAddress(), "Конфликт IP/Адрес"));
+                warningCount.incrementAndGet();
+                scenarioConflictCount.incrementAndGet();
+            } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
+                scenarioMatchCount.incrementAndGet();
+            }
+            
+        } catch (Exception e) {
+            pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
+            errorCount.incrementAndGet();
+        }
 
             // updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size(), delayPerPacket);
             // System.out.println("[DEBUG] totalPackets=" + packets.size() + ", delayPerPacket=" + delayPerPacket + ", updateInterval=" + updateInterval);
@@ -602,31 +591,36 @@ public class JavaFXDashboardApp extends Application {
                 state.galleryUsage.add(prevGal + galSum);
                 state.databaseUsage.add(prevDb + dbSum);
                 
-                // Сбрасываем буферы лог-записей в локальные копии для безопасной передачи в UI-поток
+                // Сбрасываем буферы лог-записей в локальные копии
                 final List<LogEntry> warningsToFlush = new ArrayList<>(pendingWarnings);
                 final List<LogEntry> errorsToFlush = new ArrayList<>(pendingErrors);
                 pendingWarnings.clear();
                 pendingErrors.clear();
                 
+                final String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
+                
+                // === ПЛАВНАЯ ЗАДЕРЖКА ТОЛЬКО В МОМЕНТ ОБНОВЛЕНИЯ UI ===
+                try {
+                    Thread.sleep(stepDelay);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                
                 Platform.runLater(() -> {
-                    // Добавляем накопленные записи в исходные списки
                     if (!warningsToFlush.isEmpty()) {
-                        String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
                         for (LogEntry entry : warningsToFlush) {
                             state.warningsData.add(String.format("[%s] %s: %s |%s", 
                                 timestamp, entry.device, entry.message, entry.category));
                         }
                     }
-                    
                     if (!errorsToFlush.isEmpty()) {
-                        String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
                         for (LogEntry entry : errorsToFlush) {
                             state.errorsData.add(String.format("[%s] %s: %s |%s", 
                                 timestamp, entry.device, entry.message, entry.category));
                         }
                     }
                     
-                    // Обновляем статистику
                     updateStatistics(finalI, packets.size(), warningCount.get(), errorCount.get(),
                             scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
                             scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
@@ -637,7 +631,7 @@ public class JavaFXDashboardApp extends Application {
 
         // === ЗАВЕРШЕНИЕ ОБРАБОТКИ ===
 
-        // 1. Забираем остатки из буферов, которые не попали в последний интервал
+        // 1. Забираем остатки из буферов
         final List<LogEntry> remainingWarnings = new ArrayList<>(pendingWarnings);
         final List<LogEntry> remainingErrors = new ArrayList<>(pendingErrors);
         pendingWarnings.clear();
@@ -646,9 +640,15 @@ public class JavaFXDashboardApp extends Application {
         long endTime = System.currentTimeMillis();
         final long processingTime = endTime - startTime;
 
+        // === ПЛАВНАЯ ЗАДЕРЖКА ДЛЯ ПОСЛЕДНЕГО ШАГА ===
+        try {
+            Thread.sleep(stepDelay);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
         // 2. Отправляем всё в UI-поток
         Platform.runLater(() -> {
-            // Добавляем последние записи в исходные списки
             if (!remainingWarnings.isEmpty()) {
                 String timestamp = new java.text.SimpleDateFormat("HH:mm:ss").format(new java.util.Date());
                 for (LogEntry entry : remainingWarnings) {
@@ -671,7 +671,7 @@ public class JavaFXDashboardApp extends Application {
                     scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
                     scenarioIpLeakCount.get());
             
-            // 4. Добавляем итоговое время через вложенный Platform.runLater
+            // 4. Добавляем итоговое время
             Platform.runLater(() -> {
                 String currentText = statisticsLabel.getText();
                 if (currentText != null && !currentText.isEmpty()) {
