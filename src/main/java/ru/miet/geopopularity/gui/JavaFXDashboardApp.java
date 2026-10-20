@@ -1,5 +1,6 @@
 package ru.miet.geopopularity.gui;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,7 @@ import javafx.stage.Stage;
 import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.dto.GeoLocation;
 import ru.miet.geopopularity.dto.LocationSource;
+import ru.miet.geopopularity.dto.TelemetryDto;
 import ru.miet.geopopularity.service.AddressGeocoder;
 import ru.miet.geopopularity.service.DefaultLocationResolver;
 import ru.miet.geopopularity.service.IpGeocoder;
@@ -42,6 +44,8 @@ import ru.miet.geopopularity.service.StubAddressGeocoder;
 import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
+import ru.miet.geopopularity.util.IpHasher;
+import ru.miet.geopopularity.web.SimpleWebServer;
 import simulator.EnrichedTrafficEvent;
 import simulator.EventGenerator;
 
@@ -58,6 +62,8 @@ public class JavaFXDashboardApp extends Application {
             this.category = category;
         }
     }
+
+    private SimpleWebServer webServer;
 
     private final List<LogEntry> pendingWarnings = new ArrayList<>();
     private final List<LogEntry> pendingErrors = new ArrayList<>();
@@ -97,6 +103,15 @@ public class JavaFXDashboardApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+
+        // Запускаем сервер
+        try {
+            webServer = new SimpleWebServer(8080);
+            System.out.println("[WEB] Веб-интерфейс доступен по адресу: http://localhost:8080");
+        } catch (IOException e) {
+            System.err.println("[WEB] Не удалось запустить веб-сервер: " + e.getMessage());
+        }
+
         errLog = new AppErrLog();
         primaryStage.setTitle("GeoPopularity Dashboard - JavaFX");
         
@@ -182,7 +197,7 @@ public class JavaFXDashboardApp extends Application {
         filterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px;");
         
         warningFilterCombo = new ComboBox<>();
-        warningFilterCombo.getItems().addAll("Все", "Только IP", "Только адрес", "Конфликт", "Невалидный IP");
+        warningFilterCombo.getItems().addAll("Все", "Только IP", "Только адрес", "Конфликт");
         warningFilterCombo.setValue("Все");
         warningFilterCombo.setStyle("-fx-background-color: #333333; -fx-text-fill: #ffffff;");
         warningFilterCombo.setOnAction(e -> {
@@ -456,6 +471,11 @@ public class JavaFXDashboardApp extends Application {
             // Очищаем буферы
             pendingWarnings.clear();
             pendingErrors.clear();
+            
+            // Очищаем данные веб-сервера при новом запуске
+            if (webServer != null) {
+                webServer.clearEvents();
+            }
         });
         
         IpValidator ipValidator = new StubIpValidator();
@@ -508,58 +528,113 @@ public class JavaFXDashboardApp extends Application {
             DataPacket packet = packets.get(i);
             
         try {
-            boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
-            boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
-            
-            if (hasInvalidIp) {
-                pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
+                boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
+                boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
+                
+                // 1. Невалидный IP
+                if (hasInvalidIp) {
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
+                    errorCount.incrementAndGet();
+                    scenarioInvalidIpCount.incrementAndGet();
+                    continue;
+                }
+                
+                // 2. Оба поля null
+                if (bothNull) {
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
+                    errorCount.incrementAndGet();
+                    scenarioBothNullCount.incrementAndGet();
+                    continue;
+                }
+                
+                // 3. Утечка IP
+                if (checkIpLeak(packet)) {
+                    scenarioIpLeakCount.incrementAndGet();
+                    pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
+                    errorCount.incrementAndGet();
+                }
+                
+                // 4. Сценарий "Только IP"
+                if (packet.ipAddress() != null && packet.rawAddress() == null) {
+                    scenarioIpOnlyCount.incrementAndGet();
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
+                    warningCount.incrementAndGet();
+                } 
+                // 5. Сценарий "Только адрес" (БЫЛ ПРОПУЩЕН, ТЕПЕРЬ ДОБАВЛЕН)
+                else if (packet.ipAddress() == null && packet.rawAddress() != null) {
+                    scenarioAddrOnlyCount.incrementAndGet();
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
+                    warningCount.incrementAndGet();
+                }
+                
+                // 6. Резолвим локацию для всех пакетов, которые не прервались через continue
+                GeoLocation location = resolver.resolve(packet);
+
+
+                String city = location.city();
+                state.cityStats.merge(city, 1, Integer::sum);
+
+                // Определяем сценарий и формируем DTO для веб-сайта
+                String scenario = "UNKNOWN";
+                String finalCity = city;
+                double finalLat = location.latitude();
+                double finalLon = location.longitude();
+
+                if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
+                    scenario = "CONFLICT_TRUSTED_ADDRESS"; // Доверяем адресу
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: доверяем адресу=" + packet.rawAddress(), "Конфликт"));
+                    warningCount.incrementAndGet();
+                    scenarioConflictCount.incrementAndGet();
+                } else if (packet.ipAddress() != null && packet.rawAddress() == null) {
+                    scenario = "IP_ONLY";
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP", "Только IP"));
+                    warningCount.incrementAndGet();
+                    scenarioIpOnlyCount.incrementAndGet();
+                } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
+                    scenario = "ADDRESS_ONLY";
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес", "Только адрес"));
+                    warningCount.incrementAndGet();
+                    scenarioAddrOnlyCount.incrementAndGet();
+                } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
+                    scenario = "SUCCESS";
+                    scenarioMatchCount.incrementAndGet();
+                }
+
+                // Создаем DTO и отправляем на веб-сервер
+                if (webServer != null) {
+                    TelemetryDto dto = new TelemetryDto(
+                        packet.appKey(),
+                        packet.deviceId(), // Можно заменить на IpHasher.hash(packet.deviceId()) если нужно
+                        packet.ipAddress() != null ? IpHasher.hash(packet.ipAddress()) : "NO_IP",
+                        packet.rawAddress(),
+                        finalCity,
+                        location.region(),
+                        finalLat,
+                        finalLon,
+                        scenario,
+                        packet.moduleUsage(),
+                        java.time.LocalDateTime.now().toString()
+                    );
+                    webServer.addEvent(dto);
+                }
+
+
+                state.cityStats.merge(city, 1, Integer::sum);
+                
+                // 7. Проверка на конфликт (возможен только если есть и IP, и адрес)
+                if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
+                    // ВАЖНО: категория "Конфликт" теперь точно совпадает с фильтром в ComboBox
+                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: IP=" + packet.ipAddress() + ", адрес=" + packet.rawAddress(), "Конфликт"));
+                    warningCount.incrementAndGet();
+                    scenarioConflictCount.incrementAndGet();
+                } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
+                    scenarioMatchCount.incrementAndGet();
+                }
+                
+            } catch (Exception e) {
+                pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
                 errorCount.incrementAndGet();
-                scenarioInvalidIpCount.incrementAndGet();
-                continue;
             }
-            
-            if (bothNull) {
-                pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
-                errorCount.incrementAndGet();
-                scenarioBothNullCount.incrementAndGet();
-                continue;
-            }
-            
-            if (checkIpLeak(packet)) {
-                scenarioIpLeakCount.incrementAndGet();
-                pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
-                errorCount.incrementAndGet();
-            }
-            
-            // Определяем сценарий ДО resolver, чтобы не делать лишнюю работу
-            if (packet.ipAddress() != null && packet.rawAddress() == null) {
-                scenarioIpOnlyCount.incrementAndGet();
-                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
-                warningCount.incrementAndGet();
-            } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                scenarioAddrOnlyCount.incrementAndGet();
-                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
-                warningCount.incrementAndGet();
-            }
-            
-            GeoLocation location = resolver.resolve(packet);
-            String city = location.city();
-            
-            // БЕЗОПАСНОЕ и быстрое обновление без Platform.runLater
-            state.cityStats.merge(city, 1, Integer::sum);
-            
-            if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
-                pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: IP=" + packet.ipAddress() + ", адрес=" + packet.rawAddress(), "Конфликт IP/Адрес"));
-                warningCount.incrementAndGet();
-                scenarioConflictCount.incrementAndGet();
-            } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
-                scenarioMatchCount.incrementAndGet();
-            }
-            
-        } catch (Exception e) {
-            pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
-            errorCount.incrementAndGet();
-        }
 
             // updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size(), delayPerPacket);
             // System.out.println("[DEBUG] totalPackets=" + packets.size() + ", delayPerPacket=" + delayPerPacket + ", updateInterval=" + updateInterval);

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GeoPopularity Live Feed</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        .controls { margin: 15px 0; padding: 10px; background: #fff; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        button { padding: 8px 16px; margin-right: 10px; cursor: pointer; border: none; border-radius: 4px; font-size: 14px; }
+        .btn-clear { background: #d44040; color: white; }
+        .btn-clear:hover { background: #b83030; }
+        .stats { color: #666; font-size: 14px; }
+        .status { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #00cc00; margin-right: 5px; }
+        .status.offline { background: #cc0000; }
+        #log-list { list-style: none; padding: 0; }
+        #log-list li { background: #fff; margin: 8px 0; padding: 12px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #0078d4; }
+        #log-list li.scenario-SUCCESS { border-left-color: #00cc00; }
+        #log-list li.scenario-IP_ONLY { border-left-color: #ffaa00; }
+        #log-list li.scenario-ADDRESS_ONLY { border-left-color: #ffaa00; }
+        #log-list li.scenario-CONFLICT_TRUSTED_ADDRESS { border-left-color: #ff4444; }
+        #log-list li.scenario-ERROR { border-left-color: #cc0000; }
+        .scenario-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; color: white; margin-left: 10px; }
+        .scenario-SUCCESS .scenario-badge { background: #00cc00; }
+        .scenario-IP_ONLY .scenario-badge, .scenario-ADDRESS_ONLY .scenario-badge { background: #ffaa00; }
+        .scenario-CONFLICT_TRUSTED_ADDRESS .scenario-badge { background: #ff4444; }
+        .scenario-ERROR .scenario-badge { background: #cc0000; }
+        strong { color: #333; }
+    </style>
+</head>
+<body>
+    <h1>🌍 GeoPopularity Live Feed</h1>
+    
+    <div class="controls">
+        <span class="status" id="connection-status"></span>
+        <span class="stats" id="stats-text">Загрузка...</span>
+        <button class="btn-clear" onclick="clearData()">🗑 Очистить данные</button>
+        <button onclick="fetchData()">🔄 Обновить сейчас</button>
+    </div>
+    
+    <ul id="log-list"></ul>
+
+    <script>
+        const SCENARIO_NAMES = {
+            'SUCCESS': 'Успешно',
+            'IP_ONLY': 'Только IP',
+            'ADDRESS_ONLY': '️ Только адрес',
+            'CONFLICT_TRUSTED_ADDRESS': 'Конфликт (доверен адрес)',
+            'ERROR': 'Ошибка'
+        };
+
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/events');
+                const events = await response.json();
+                
+                // Обновляем статистику
+                const statsResponse = await fetch('/api/stats');
+                const stats = await statsResponse.json();
+                
+                document.getElementById('stats-text').textContent = 
+                    `Всего обработано: ${stats.totalProcessed} | Показано: ${stats.recentCount} | Обновлено: ${new Date().toLocaleTimeString()}`;
+                document.getElementById('connection-status').className = 'status';
+                
+                const list = document.getElementById('log-list');
+                list.innerHTML = '';
+
+                if (events.length === 0) {
+                    list.innerHTML = '<li style="color: #999; text-align: center;">Нет данных. Запустите обработку в JavaFX приложении.</li>';
+                    return;
+                }
+
+                // Выводим в обратном порядке (новые сверху)
+                events.slice().reverse().forEach((event, idx) => {
+                    const li = document.createElement('li');
+                    li.className = `scenario-${event.scenario}`;
+                    
+                    const scenarioName = SCENARIO_NAMES[event.scenario] || event.scenario;
+                    
+                    li.innerHTML = `
+                        <strong>Компания:</strong> ${event.appKey}
+                        <span class="scenario-badge">${scenarioName}</span>
+                        <br>
+                        <strong>Город:</strong> ${event.city}
+                        <br>
+                        <strong>Адрес:</strong> ${event.address}
+                        <br>
+                        <strong>IP (хэш):</strong> <code>${event.ipHash}</code>
+                        <br>
+                        <strong>Координаты:</strong> [${event.coords[0].toFixed(4)}, ${event.coords[1].toFixed(4)}]
+                    `;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Ошибка получения данных:', error);
+                document.getElementById('connection-status').className = 'status offline';
+                document.getElementById('stats-text').textContent = 'Ошибка подключения к серверу';
+            }
+        }
+
+        async function clearData() {
+            if (!confirm('Вы уверены, что хотите очистить все данные на сайте?')) return;
+            
+            try {
+                const response = await fetch('/api/clear');
+                const result = await response.json();
+                if (result.status === 'ok') {
+                    fetchData(); // Обновляем список сразу после очистки
+                }
+            } catch (error) {
+                console.error('Ошибка очистки:', error);
+                alert('Не удалось очистить данные');
+            }
+        }
+
+        // Запуск (2 секунды интервал)
+        fetchData();
+        setInterval(fetchData, 2000);
+    </script>
+</body>
+</html>
