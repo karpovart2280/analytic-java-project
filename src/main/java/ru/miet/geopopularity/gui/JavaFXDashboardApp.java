@@ -1,14 +1,14 @@
 package ru.miet.geopopularity.gui;
 
-import java.time.LocalDateTime;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -21,7 +21,12 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -33,17 +38,17 @@ import javafx.stage.Stage;
 import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.dto.GeoLocation;
 import ru.miet.geopopularity.dto.LocationSource;
+import ru.miet.geopopularity.dto.ProductOffer;
+import ru.miet.geopopularity.dto.ProductOffer;
 import ru.miet.geopopularity.service.AddressGeocoder;
 import ru.miet.geopopularity.service.DefaultLocationResolver;
 import ru.miet.geopopularity.service.IpGeocoder;
 import ru.miet.geopopularity.service.IpValidator;
 import ru.miet.geopopularity.service.LocationResolver;
-import ru.miet.geopopularity.service.StubAddressGeocoder;
 import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
-import simulator.EnrichedTrafficEvent;
-import simulator.EventGenerator;
+import ru.miet.geopopularity.util.MarketplaceCsvRepository;
 
 public class JavaFXDashboardApp extends Application {
 
@@ -88,6 +93,12 @@ public class JavaFXDashboardApp extends Application {
     private InteractiveChartView appActivityChartView;
     private boolean isGraphicsTabVisible = false;
     private ScrollPane statisticsScrollPane;
+    private TableView<ProductOffer> marketplaceCatalogTable;
+    private javafx.collections.transformation.FilteredList<ProductOffer> filteredCatalogOffers;
+    private ComboBox<String> marketplaceSeasonFilter;
+    private ImageView seasonCategoryChart;
+    private ImageView seasonShopRevenueChart;
+    private Label marketplaceCatalogSummary;
 
     
     // Состояние переключателя вида графика
@@ -110,6 +121,7 @@ public class JavaFXDashboardApp extends Application {
             createWarningsTab(),
             createErrorsTab(),
             createGraphicsTab(),
+            createMarketplaceTab(),
             createControlTab()
         );
 
@@ -118,6 +130,9 @@ public class JavaFXDashboardApp extends Application {
             isGraphicsTabVisible = (newTab != null && "Graphics".equals(newTab.getText()));
             if (isGraphicsTabVisible) {
                 updateAllCharts(); // Перерисовать при переходе на вкладку
+            }
+            if (newTab != null && "Marketplace".equals(newTab.getText())) {
+                updateMarketplaceVisuals();
             }
         });
         
@@ -129,6 +144,13 @@ public class JavaFXDashboardApp extends Application {
         
         primaryStage.setScene(scene);
         primaryStage.show();
+        try {
+            state.catalogOffers.setAll(MarketplaceCsvRepository.loadOffers(Path.of("data", "products.csv")));
+            updateMarketplaceCatalogFilter();
+            updateMarketplaceVisuals();
+        } catch (RuntimeException exception) {
+            showError("Не удалось загрузить каталог маркетплейса: " + exception.getMessage());
+        }
     }
 
     // ==================== UI BUILDERS ====================
@@ -378,7 +400,7 @@ public class JavaFXDashboardApp extends Application {
         stabilityContainer.setMaxWidth(800);
         stabilityContainer.setAlignment(Pos.CENTER_LEFT);
         
-        Label appActivityLabel = new Label("Активность пользователя по приложениям");
+        Label appActivityLabel = new Label("Активность на маркетплейсе");
         appActivityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
         
         appActivityChartView = new InteractiveChartView();
@@ -397,6 +419,94 @@ public class JavaFXDashboardApp extends Application {
         
         tab.setContent(scrollPane);
         return tab;
+    }
+
+    private Tab createMarketplaceTab() {
+        Tab tab = new Tab("Marketplace");
+        tab.setClosable(false);
+
+        Label title = new Label("Каталог и сезонная аналитика маркетплейса");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        Label seasonLabel = new Label("Сезон:");
+        seasonLabel.setStyle("-fx-text-fill: #ffffff;");
+        marketplaceSeasonFilter = new ComboBox<>();
+        marketplaceSeasonFilter.getItems().addAll("Все сезоны", "лето", "зима", "межсезонье", "круглогодичный");
+        marketplaceSeasonFilter.setValue("Все сезоны");
+        marketplaceSeasonFilter.setOnAction(event -> {
+            updateMarketplaceCatalogFilter();
+            updateMarketplaceVisuals();
+        });
+        HBox filterRow = new HBox(10, seasonLabel, marketplaceSeasonFilter);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
+
+        marketplaceCatalogSummary = new Label("Предложений каталога: 0");
+        marketplaceCatalogSummary.setStyle("-fx-text-fill: #aaaaaa;");
+        marketplaceCatalogTable = new TableView<>();
+        filteredCatalogOffers = new javafx.collections.transformation.FilteredList<>(state.catalogOffers, offer -> true);
+        marketplaceCatalogTable.setItems(filteredCatalogOffers);
+        marketplaceCatalogTable.setPrefHeight(280);
+        marketplaceCatalogTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        marketplaceCatalogTable.getColumns().addAll(
+                textColumn("Товар", ProductOffer::productName),
+                textColumn("Категория", ProductOffer::category),
+                textColumn("Магазин", ProductOffer::shopName),
+                textColumn("Цена", offer -> offer.price().toPlainString() + " руб."),
+                textColumn("Сезон", ProductOffer::season)
+        );
+
+        seasonCategoryChart = new ImageView();
+        seasonCategoryChart.setFitWidth(900);
+        seasonCategoryChart.setFitHeight(420);
+        seasonCategoryChart.setPreserveRatio(true);
+        seasonShopRevenueChart = new ImageView();
+        seasonShopRevenueChart.setFitWidth(900);
+        seasonShopRevenueChart.setFitHeight(420);
+        seasonShopRevenueChart.setPreserveRatio(true);
+
+        VBox content = new VBox(14, title, filterRow, marketplaceCatalogSummary, marketplaceCatalogTable,
+                seasonCategoryChart, seasonShopRevenueChart);
+        content.setPadding(new Insets(16));
+        content.setStyle("-fx-background-color: #252525;");
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: #252525;");
+        tab.setContent(scrollPane);
+        return tab;
+    }
+
+    private TableColumn<ProductOffer, String> textColumn(
+            String title,
+            java.util.function.Function<ProductOffer, String> value
+    ) {
+        TableColumn<ProductOffer, String> column = new TableColumn<>(title);
+        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(value.apply(cell.getValue())));
+        return column;
+    }
+
+    private void updateMarketplaceCatalogFilter() {
+        if (marketplaceCatalogTable == null) {
+            return;
+        }
+        String selectedSeason = marketplaceSeasonFilter.getValue();
+        filteredCatalogOffers.setPredicate(offer -> "Все сезоны".equals(selectedSeason)
+                || selectedSeason.equals(offer.season()));
+    }
+
+    private void updateMarketplaceVisuals() {
+        if (marketplaceSeasonFilter == null || marketplaceCatalogSummary == null) {
+            return;
+        }
+        String season = marketplaceSeasonFilter.getValue();
+        long offerCount = state.catalogOffers.stream()
+                .filter(offer -> "Все сезоны".equals(season) || season.equals(offer.season()))
+                .count();
+        marketplaceCatalogSummary.setText(String.format(
+                "Предложений: %d | Событий телеметрии: %d",
+                offerCount,
+                state.productInteractions.size()
+        ));
+        seasonCategoryChart.setImage(ChartFactory.createSeasonCategoryChart(state.productInteractions, season));
+        seasonShopRevenueChart.setImage(ChartFactory.createSeasonShopRevenueChart(state.productInteractions, season));
     }
 
     // ==================== LOGIC & PROCESSING ====================
@@ -459,42 +569,40 @@ public class JavaFXDashboardApp extends Application {
         });
         
         IpValidator ipValidator = new StubIpValidator();
+        CityRegistry cityRegistry = new CityRegistry(Path.of("data", "cities.csv"));
+        simulator.GeoIpResolver geoIpResolver = new simulator.SyntheticGeoIpResolver(cityRegistry);
         IpGeocoder ipGeocoder = ipAddress -> {
-            simulator.GeoIpResolver geoIpResolver = new simulator.SyntheticGeoIpResolver();
             return convertSimulatorLocation(geoIpResolver.resolve(ipAddress));
         };
         
-        AddressGeocoder addressGeocoder = new StubAddressGeocoder();
+        AddressGeocoder addressGeocoder = address -> {
+            if (address == null || address.isBlank()) {
+                return null;
+            }
+            return cityRegistry.getCities().stream()
+                    .filter(city -> address.contains(city.city()))
+                    .max(java.util.Comparator.comparingInt(city -> city.city().length()))
+                    .map(city -> new GeoLocation(
+                            "Россия", city.region(), null, city.city(), null,
+                            city.latitude(), city.longitude(), LocationSource.FROM_ADDRESS
+                    ))
+                    .orElse(null);
+        };
         resolver = new DefaultLocationResolver(ipValidator, ipGeocoder, addressGeocoder, errLog);
         ((DefaultLocationResolver) resolver).setConflictThresholdMeters(conflictThreshold * 1000.0);
         
-        EventGenerator generator = new EventGenerator();
-        LocalDateTime to = LocalDateTime.now();
-        LocalDateTime from = to.minusHours(24);
-        List<EnrichedTrafficEvent> enrichedEvents = generator.generate(batchSize, from, to);
-        
-        List<DataPacket> packets = new ArrayList<>();
-        Random random = new Random();
-        for (EnrichedTrafficEvent event : enrichedEvents) {
-            int roll = random.nextInt(100);
-            if (roll < 75) {
-                packets.add(convertToDataPacket(event, false, random));
-            } else if (roll < 85) {
-                DataPacket p = convertToDataPacket(event, false, random);
-                packets.add(new DataPacket(p.appKey(), p.deviceId(), p.ipAddress(), null, p.moduleUsage()));
-            } else if (roll < 90) {
-                DataPacket p = convertToDataPacket(event, false, random);
-                packets.add(new DataPacket(p.appKey(), p.deviceId(), null, p.rawAddress(), p.moduleUsage()));
-            } else if (roll < 95) {
-                packets.add(convertToDataPacket(event, true, random));
-            } else if (roll < 98) {
-                DataPacket p = convertToDataPacket(event, false, random);
-                packets.add(new DataPacket(p.appKey(), p.deviceId(), "999.999.999.999", p.rawAddress(), p.moduleUsage()));
-            } else {
-                DataPacket p = convertToDataPacket(event, false, random);
-                packets.add(new DataPacket(p.appKey(), p.deviceId(), null, null, p.moduleUsage()));
-            }
-        }
+        List<DataPacket> packets = MarketplaceCsvRepository.loadPackets(
+                Path.of("data", "traffic.csv"),
+                Path.of("data", "telemetry.csv"),
+                Path.of("data", "products.csv"),
+                batchSize
+        );
+        List<ProductOffer> catalogOffers = MarketplaceCsvRepository.loadOffers(Path.of("data", "products.csv"));
+        Platform.runLater(() -> {
+            state.catalogOffers.setAll(catalogOffers);
+            updateMarketplaceCatalogFilter();
+            updateMarketplaceVisuals();
+        });
         
         long startTime = System.currentTimeMillis();
 
@@ -547,6 +655,19 @@ public class JavaFXDashboardApp extends Application {
             
             // БЕЗОПАСНОЕ и быстрое обновление без Platform.runLater
             state.cityStats.merge(city, 1, Integer::sum);
+            packet.productInteractions().forEach(interaction -> {
+                state.productInteractions.add(interaction);
+                String productKey = interaction.offer().productName();
+                if ("product_views".equals(interaction.action())) {
+                    state.productViewStats.merge(productKey, 1, Integer::sum);
+                } else if ("orders".equals(interaction.action())) {
+                    state.shopOrderRevenue.merge(
+                            interaction.offer().shopName(),
+                            interaction.offer().price().multiply(java.math.BigDecimal.valueOf(interaction.quantity())),
+                            java.math.BigDecimal::add
+                    );
+                }
+            });
             
             if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
                 pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: IP=" + packet.ipAddress() + ", адрес=" + packet.rawAddress(), "Конфликт IP/Адрес"));
@@ -578,18 +699,18 @@ public class JavaFXDashboardApp extends Application {
                 int startJ = Math.max(0, i - updateInterval + 1);
                 for (int j = startJ; j <= i; j++) {
                     Map<String, Integer> usage = packets.get(j).moduleUsage();
-                    calcSum += usage.getOrDefault("calculator", 0);
-                    galSum += usage.getOrDefault("gallery", 0);
-                    dbSum += usage.getOrDefault("database", 0);
+                    calcSum += usage.getOrDefault("product_views", 0);
+                    galSum += usage.getOrDefault("cart_additions", 0);
+                    dbSum += usage.getOrDefault("orders", 0);
                 }
                 
-                int prevCalc = state.calculatorUsage.isEmpty() ? 0 : state.calculatorUsage.get(state.calculatorUsage.size() - 1);
-                int prevGal = state.galleryUsage.isEmpty() ? 0 : state.galleryUsage.get(state.galleryUsage.size() - 1);
-                int prevDb = state.databaseUsage.isEmpty() ? 0 : state.databaseUsage.get(state.databaseUsage.size() - 1);
+                int prevCalc = state.productViews.isEmpty() ? 0 : state.productViews.get(state.productViews.size() - 1);
+                int prevGal = state.cartAdditions.isEmpty() ? 0 : state.cartAdditions.get(state.cartAdditions.size() - 1);
+                int prevDb = state.orders.isEmpty() ? 0 : state.orders.get(state.orders.size() - 1);
                 
-                state.calculatorUsage.add(prevCalc + calcSum);
-                state.galleryUsage.add(prevGal + galSum);
-                state.databaseUsage.add(prevDb + dbSum);
+                state.productViews.add(prevCalc + calcSum);
+                state.cartAdditions.add(prevGal + galSum);
+                state.orders.add(prevDb + dbSum);
                 
                 // Сбрасываем буферы лог-записей в локальные копии
                 final List<LogEntry> warningsToFlush = new ArrayList<>(pendingWarnings);
@@ -708,6 +829,17 @@ public class JavaFXDashboardApp extends Application {
                 .limit(10)
                 .forEach(entry -> 
                     sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
+
+        sb.append("\nТоп товаров по просмотрам:\n");
+        state.productViewStats.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(5)
+                .forEach(entry -> sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
+        sb.append("Выручка по магазинам:\n");
+        state.shopOrderRevenue.entrySet().stream()
+                .sorted(Map.Entry.<String, java.math.BigDecimal>comparingByValue().reversed())
+                .limit(5)
+                .forEach(entry -> sb.append(String.format("  %-25s: %s руб.\n", entry.getKey(), entry.getValue())));
         
         // REAL-TIME ИНФОРМАЦИЯ
         sb.append(String.format("\nОбработано: %d/%d пакетов\n", processed, totalPackets));
@@ -744,6 +876,10 @@ public class JavaFXDashboardApp extends Application {
                 "Всего: %d | Невалидный IP: %d | Оба null: %d | Утечка IP: %d | Системные: %d",
                 errors, invalidIp, bothNull, ipLeak, systemicErrors));
         }
+        if (tabPane.getSelectionModel().getSelectedItem() != null
+                && "Marketplace".equals(tabPane.getSelectionModel().getSelectedItem().getText())) {
+            Platform.runLater(this::updateMarketplaceVisuals);
+        }
     }
 
     private void updateAllCharts() {
@@ -763,12 +899,12 @@ public class JavaFXDashboardApp extends Application {
             appActivityChartView.initialize(
                 state.appProcessedPackets.stream().map(Double::valueOf).toList(),
                 List.of(
-                    state.calculatorUsage.stream().map(Double::valueOf).toList(),
-                    state.galleryUsage.stream().map(Double::valueOf).toList(),
-                    state.databaseUsage.stream().map(Double::valueOf).toList()
+                state.productViews.stream().map(Double::valueOf).toList(),
+                state.cartAdditions.stream().map(Double::valueOf).toList(),
+                state.orders.stream().map(Double::valueOf).toList()
                 ),
-                List.of("Calculator", "Gallery", "Database"),
-                ChartFactory.createAppActivityChartGenerator(state.appProcessedPackets, state.calculatorUsage, state.galleryUsage, state.databaseUsage, isCumulativeView)
+                List.of("Просмотры товаров", "Добавления в корзину", "Заказы"),
+                ChartFactory.createAppActivityChartGenerator(state.appProcessedPackets, state.productViews, state.cartAdditions, state.orders, isCumulativeView)
             );
         }
     }
@@ -804,20 +940,6 @@ public class JavaFXDashboardApp extends Application {
     private GeoLocation convertSimulatorLocation(simulator.GeoLocation simLocation) {
         if (simLocation == null) return GeoLocation.unknown();
         return new GeoLocation("Россия", simLocation.region(), null, simLocation.city(), null, simLocation.latitude(), simLocation.longitude(), LocationSource.FROM_IP);
-    }
-
-    private DataPacket convertToDataPacket(EnrichedTrafficEvent event, boolean createConflict, Random random) {
-        String rawAddress = createConflict ? 
-            "г. " + CityRegistry.getRandomDifferentCity(event.location().city(), random) + ", ул. Ленина, д. 1" :
-            "г. " + event.location().city() + ", ул. Ленина, д. 1";
-            
-        return new DataPacket(
-            "APP_KEY_" + (100 + random.nextInt(900)),
-            event.ipAddress().replace(".", "-"),
-            event.ipAddress(),
-            rawAddress,
-            Map.of("calculator", random.nextInt(100), "gallery", random.nextInt(200), "database", random.nextInt(50))
-        );
     }
 
     private boolean checkIpLeak(DataPacket packet) {

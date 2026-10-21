@@ -40,4 +40,6 @@ build/
 .DS_Store
 
 ### Generated data ###
-data/
+data/*
+!data/products.csv
+!data/telemetry.csv

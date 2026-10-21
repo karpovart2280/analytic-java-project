@@ -12,7 +12,7 @@ public class BatchUpdateCalculator {
     private static final int MIN_PACKETS_PER_INTERVAL = 1;
     
     /** Максимальное количество пакетов в интервале */
-    private static final int MAX_PACKETS_PER_INTERVAL = 1_000_000;
+    private static final int MAX_PACKETS_PER_INTERVAL = 1_000_000_000;
     
     /**
      * Вычисляет интервал обновления UI в количестве пакетов.

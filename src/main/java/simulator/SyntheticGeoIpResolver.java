@@ -1,5 +1,8 @@
 package simulator;
 
+import ru.miet.geopopularity.dto.City;
+import ru.miet.geopopularity.util.CityRegistry;
+
 import java.util.Objects;
 
 /**
@@ -10,6 +13,11 @@ import java.util.Objects;
  * сервисов и реальных персональных данных.
  */
 public final class SyntheticGeoIpResolver implements GeoIpResolver {
+    private final CityRegistry cityRegistry;
+
+    public SyntheticGeoIpResolver(CityRegistry cityRegistry) {
+        this.cityRegistry = Objects.requireNonNull(cityRegistry, "cityRegistry");
+    }
 
     @Override
     public GeoLocation resolve(String ipAddress) {
@@ -28,7 +36,16 @@ public final class SyntheticGeoIpResolver implements GeoIpResolver {
             throw new IllegalArgumentException("Некорректный IP: " + ipAddress, exception);
         }
 
-        return TrafficSimulator.locationForSyntheticCityCode(cityCode);
+        City city = cityRegistry.getCityBySyntheticCode(cityCode);
+        return new GeoLocation(
+                "Россия",
+                city.region(),
+                city.city(),
+                city.latitude(),
+                city.longitude(),
+                city.population(),
+                !"RURAL".equals(city.urbanType())
+        );
     }
 
     private boolean isPrivateSyntheticAddress(String[] octets) {

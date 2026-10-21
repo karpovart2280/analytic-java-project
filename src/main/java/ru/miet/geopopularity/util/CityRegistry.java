@@ -1,61 +1,70 @@
 package ru.miet.geopopularity.util;
 
+import ru.miet.geopopularity.dto.City;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.Random;
 
-/**
- * Единый реестр городов, которые распознаёт StubAddressGeocoder.
- * Используется для генерации конфликтов и валидации адресов.
- */
-public final class CityRegistry {
+public class CityRegistry {
+    private final List<City> cities;
+    private final double totalWeight;
 
-    // Города, которые распознаёт StubAddressGeocoder (совпадают с TrafficSimulator)
-    private static final List<String> KNOWN_CITIES = List.of(
-            "Москва", "Санкт-Петербург", "Казань", "Екатеринбург",
-            "Новосибирск", "Нижний Новгород", "Самара", "Ростов-на-Дону",
-            "Челябинск", "Омск", "Уфа", "Красноярск", "Пермь", "Воронеж",
-            "Владивосток", "Волгоград", "Краснодар", "Саратов", "Тюмень",
-            "Ижевск", "Барнаул", "Ульяновск", "Иркутск", "Хабаровск",
-            "Ярославль", "Махачкала", "Томск", "Оренбург", "Пенза",
-            "Тула", "Киров", "Чебоксары", "Калининград", "Рязань",
-            "Астрахань", "Липецк", "Белгород", "Курск", "Брянск",
-            "Тамбов", "Иваново", "Кострома", "Вологда", "Мурманск",
-            "Сыктывкар", "Великий Новгород", "Смоленск", "Псков",
-            "Архангельск", "Петрозаводск", "Новокузнецк", "Ставрополь",
-            "Нальчик", "Владикавказ", "Грозный", "Магас", "Йошкар-Ола",
-            "Саранск", "Якутск", "Улан-Удэ", "Чита", "Благовещенск",
-            "Биробиджан", "Петропавловск-Камчатский", "Магадан", "Южно-Сахалинск",
-            "Курган", "Сургут", "Новый Уренгой", "Нарьян-Мар", "Ханты-Мансийск",
-            "Салехард", "Зеленоград", "Элиста", "Черкесск", "Анадырь"
-    );
-
-    private CityRegistry() {
-        throw new UnsupportedOperationException("Utility class");
+    public CityRegistry(Path csvPath) {
+        this.cities = new ArrayList<>();
+        try (var lines = Files.lines(csvPath)) {
+            lines.skip(1).forEach(line -> {
+                String[] p = line.split(",", -1);
+                if (p.length >= 9) {
+                    cities.add(new City(
+                            p[0], p[1], p[2], p[3],
+                            Double.parseDouble(p[4]), Double.parseDouble(p[5]),
+                            Integer.parseInt(p[6]), p[7], Double.parseDouble(p[8])
+                    ));
+                }
+            });
+        } catch (IOException e) {
+            throw new RuntimeException("Не удалось прочитать CSV с городами: " + csvPath, e);
+        }
+        this.totalWeight = cities.stream().mapToDouble(City::weight).sum();
+        if (cities.isEmpty() || !Double.isFinite(totalWeight) || totalWeight <= 0) {
+            throw new IllegalArgumentException("CSV с городами пуст или содержит некорректные веса: " + csvPath);
+        }
     }
 
-    /**
-     * Возвращает неизменяемый список известных городов. 
-     */
-    public static List<String> getKnownCities() {
-        return Collections.unmodifiableList(KNOWN_CITIES);
+    public City getRandomCity(Random random) {
+        Objects.requireNonNull(random, "random");
+        double val = random.nextDouble() * totalWeight;
+        for (City city : cities) {
+            val -= city.weight();
+            if (val <= 0) return city;
+        }
+        return cities.get(cities.size() - 1);
     }
 
-    /**
-     * Проверяет, является ли город известным.
-     */
-    public static boolean isKnown(String city) {
-        return KNOWN_CITIES.contains(city);
+    public City getCityBySyntheticCode(int cityCode) {
+        if (cityCode < 1 || cityCode > cities.size()) {
+            throw new IllegalArgumentException("Неизвестный код города: " + cityCode);
+        }
+        return cities.get(cityCode - 1);
     }
 
-    /**
-     * Возвращает случайный город, отличный от указанного.
-     * Используется для генерации гео-конфликтов.
-     */
-    public static String getRandomDifferentCity(String excludeCity, java.util.Random random) {
-        String candidate;
-        do {
-            candidate = KNOWN_CITIES.get(random.nextInt(KNOWN_CITIES.size()));
-        } while (candidate.equals(excludeCity));
-        return candidate;
+    public String getRandomDifferentCity(String currentCity, Random random) {
+        Objects.requireNonNull(random, "random");
+        List<City> alternatives = cities.stream()
+                .filter(city -> !city.city().equals(currentCity))
+                .toList();
+        if (alternatives.isEmpty()) {
+            throw new IllegalStateException("В CSV нет другого города для создания конфликта");
+        }
+        return alternatives.get(random.nextInt(alternatives.size())).city();
+    }
+
+    public List<City> getCities() {
+        return Collections.unmodifiableList(cities);
     }
 }
