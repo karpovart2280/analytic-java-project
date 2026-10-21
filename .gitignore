@@ -38,8 +38,3 @@ build/
 
 ### Mac OS ###
 .DS_Store
-
-### Generated data ###
-data/*
-!data/products.csv
-!data/telemetry.csv
