@@ -1,17 +1,20 @@
 package ru.miet.geopopularity.dto;
 
-import java.util.Map;
-
+/**
+ * DTO для передачи данных на веб-фронтенд.
+ * Содержит только то, что нужно для отображения теплокарты и статистики.
+ */
 public record TelemetryDto(
-    String appKey,              // Ключ компании (принадлежность)
-    String deviceId,            // Хэшированный ID устройства
-    String ipHash,              // Хэшированный IP (для приватности)
-    String rawAddress,          // Сырой адрес от пользователя (может быть null)
-    String resolvedCity,        // Город, который мы определили (при конфликте - из адреса!)
-    String resolvedRegion,      // Регион
+    String userId,              // Хэш пользователя (вместо deviceId)
+    String appKey,              // Ключ компании
+    String region,              // Регион
+    String city,                // Город
     double latitude,            // Широта для теплокарты
     double longitude,           // Долгота для теплокарты
-    String scenario,            // "SUCCESS", "IP_ONLY", "ADDRESS_ONLY", "CONFLICT_TRUSTED_ADDRESS"
-    Map<String, Integer> moduleUsage, // Активность модулей
-    String timestamp            // Время события в формате ISO-8601
+    String clothingCategory,    // Категория: ШУБА, ПАНАМКА, ФУТБОЛКА...
+    String season,              // ЗИМА / ЛЕТО / МЕЖСЕЗОН
+    int priceRub,               // Цена за единицу
+    int quantity,               // Количество
+    String scenario,            // SUCCESS / IP_ONLY / ADDRESS_ONLY / CONFLICT
+    String timestamp            // Время события ISO-8601
 ) {}

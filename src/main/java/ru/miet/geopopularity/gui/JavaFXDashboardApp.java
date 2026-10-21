@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -44,10 +45,13 @@ import ru.miet.geopopularity.service.StubAddressGeocoder;
 import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
+import ru.miet.geopopularity.util.IpBanManager;
 import ru.miet.geopopularity.util.IpHasher;
+import ru.miet.geopopularity.util.SuspiciousActivityDetector;
 import ru.miet.geopopularity.web.SimpleWebServer;
 import simulator.EnrichedTrafficEvent;
 import simulator.EventGenerator;
+
 
 public class JavaFXDashboardApp extends Application {
 
@@ -459,6 +463,8 @@ public class JavaFXDashboardApp extends Application {
         AtomicInteger scenarioInvalidIpCount = new AtomicInteger(0);
         AtomicInteger scenarioBothNullCount = new AtomicInteger(0);
         AtomicInteger scenarioIpLeakCount = new AtomicInteger(0);
+        AtomicInteger bannedCount = new AtomicInteger(0);
+        AtomicInteger suspiciousCount = new AtomicInteger(0);
 
         Platform.runLater(() -> {
             state.reset();
@@ -524,117 +530,142 @@ public class JavaFXDashboardApp extends Application {
 
         System.out.println("[OPTIMIZATION] " + BatchUpdateCalculator.describeStrategy(packets.size(), updateInterval, stepDelay));
         
+        //  Создание менеджеров 
+        IpBanManager banManager = new IpBanManager();
+        SuspiciousActivityDetector suspiciousDetector = new SuspiciousActivityDetector();
+        
         for (int i = 0; i < packets.size() && isRunning; i++) {
             DataPacket packet = packets.get(i);
             
         try {
-                boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
-                boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
-                
-                // 1. Невалидный IP
-                if (hasInvalidIp) {
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
-                    errorCount.incrementAndGet();
-                    scenarioInvalidIpCount.incrementAndGet();
-                    continue;
-                }
-                
-                // 2. Оба поля null
-                if (bothNull) {
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
-                    errorCount.incrementAndGet();
-                    scenarioBothNullCount.incrementAndGet();
-                    continue;
-                }
-                
-                // 3. Утечка IP
-                if (checkIpLeak(packet)) {
-                    scenarioIpLeakCount.incrementAndGet();
-                    pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
-                    errorCount.incrementAndGet();
-                }
-                
-                // 4. Сценарий "Только IP"
-                if (packet.ipAddress() != null && packet.rawAddress() == null) {
-                    scenarioIpOnlyCount.incrementAndGet();
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
-                    warningCount.incrementAndGet();
-                } 
-                // 5. Сценарий "Только адрес" (БЫЛ ПРОПУЩЕН, ТЕПЕРЬ ДОБАВЛЕН)
-                else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                    scenarioAddrOnlyCount.incrementAndGet();
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
-                    warningCount.incrementAndGet();
-                }
-                
-                // 6. Резолвим локацию для всех пакетов, которые не прервались через continue
-                GeoLocation location = resolver.resolve(packet);
+            // Проверка бана
+            String ipHash = IpHasher.hash(packet.ipAddress());
+            
+            if (banManager.isBanned(ipHash)) {
+                bannedCount.incrementAndGet();
+                continue;
+            }
+            
+            if (!banManager.recordRequest(ipHash)) {
+                bannedCount.incrementAndGet();
+                continue;
+            }
 
-
-                String city = location.city();
-                state.cityStats.merge(city, 1, Integer::sum);
-
-                // Определяем сценарий и формируем DTO для веб-сайта
-                String scenario = "UNKNOWN";
-                String finalCity = city;
-                double finalLat = location.latitude();
-                double finalLon = location.longitude();
-
-                if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
-                    scenario = "CONFLICT_TRUSTED_ADDRESS"; // Доверяем адресу
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: доверяем адресу=" + packet.rawAddress(), "Конфликт"));
-                    warningCount.incrementAndGet();
-                    scenarioConflictCount.incrementAndGet();
-                } else if (packet.ipAddress() != null && packet.rawAddress() == null) {
-                    scenario = "IP_ONLY";
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP", "Только IP"));
-                    warningCount.incrementAndGet();
-                    scenarioIpOnlyCount.incrementAndGet();
-                } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
-                    scenario = "ADDRESS_ONLY";
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес", "Только адрес"));
-                    warningCount.incrementAndGet();
-                    scenarioAddrOnlyCount.incrementAndGet();
-                } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
-                    scenario = "SUCCESS";
-                    scenarioMatchCount.incrementAndGet();
-                }
-
-                // Создаем DTO и отправляем на веб-сервер
-                if (webServer != null) {
-                    TelemetryDto dto = new TelemetryDto(
-                        packet.appKey(),
-                        packet.deviceId(), // Можно заменить на IpHasher.hash(packet.deviceId()) если нужно
-                        packet.ipAddress() != null ? IpHasher.hash(packet.ipAddress()) : "NO_IP",
-                        packet.rawAddress(),
-                        finalCity,
-                        location.region(),
-                        finalLat,
-                        finalLon,
-                        scenario,
-                        packet.moduleUsage(),
-                        java.time.LocalDateTime.now().toString()
-                    );
-                    webServer.addEvent(dto);
-                }
-
-
-                state.cityStats.merge(city, 1, Integer::sum);
-                
-                // 7. Проверка на конфликт (возможен только если есть и IP, и адрес)
-                if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
-                    // ВАЖНО: категория "Конфликт" теперь точно совпадает с фильтром в ComboBox
-                    pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: IP=" + packet.ipAddress() + ", адрес=" + packet.rawAddress(), "Конфликт"));
-                    warningCount.incrementAndGet();
-                    scenarioConflictCount.incrementAndGet();
-                } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
-                    scenarioMatchCount.incrementAndGet();
-                }
-                
-            } catch (Exception e) {
-                pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
+            boolean hasInvalidIp = packet.ipAddress() != null && !ipValidator.isValid(packet.ipAddress());
+            boolean bothNull = packet.ipAddress() == null && packet.rawAddress() == null;
+            
+            // 1. Невалидный IP
+            if (hasInvalidIp) {
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Невалидный IP-адрес: " + packet.ipAddress(), "Невалидный IP"));
+                errorCount.incrementAndGet();
+                scenarioInvalidIpCount.incrementAndGet();
+                continue;
+            }
+            
+            // 2. Оба поля null
+            if (bothNull) {
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Ошибка: отсутствуют и IP, и адрес", "Оба null"));
+                errorCount.incrementAndGet();
+                scenarioBothNullCount.incrementAndGet();
+                continue;
+            }
+            
+            // 3. Утечка IP
+            if (checkIpLeak(packet)) {
+                scenarioIpLeakCount.incrementAndGet();
+                pendingErrors.add(new LogEntry(packet.deviceId(), "Обнаружена утечка IP-адреса в непредназначенные поля пакета", "Утечка IP"));
                 errorCount.incrementAndGet();
             }
+            
+            // 4. Сценарий "Только IP"
+            if (packet.ipAddress() != null && packet.rawAddress() == null) {
+                scenarioIpOnlyCount.incrementAndGet();
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
+                warningCount.incrementAndGet();
+            } 
+            // 5. Сценарий "Только адрес"
+            else if (packet.ipAddress() == null && packet.rawAddress() != null) {
+                scenarioAddrOnlyCount.incrementAndGet();
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
+                warningCount.incrementAndGet();
+            }
+            
+            // 6. Резолвим локацию
+            GeoLocation location = resolver.resolve(packet);
+            String city = location.city();
+            state.cityStats.merge(city, 1, Integer::sum);
+
+            // Определяем сценарий
+            String scenario = "UNKNOWN";
+            String finalCity = city;
+            double finalLat = location.latitude();
+            double finalLon = location.longitude();
+
+            if (location.source() == LocationSource.IP_AND_ADDRESS_CONFLICT) {
+                scenario = "CONFLICT_TRUSTED_ADDRESS";
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Несовпадение локации: доверяем адресу=" + packet.rawAddress(), "Конфликт"));
+                warningCount.incrementAndGet();
+                scenarioConflictCount.incrementAndGet();
+            } else if (packet.ipAddress() != null && packet.rawAddress() == null) {
+                scenario = "IP_ONLY";
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP", "Только IP"));
+                warningCount.incrementAndGet();
+                scenarioIpOnlyCount.incrementAndGet();
+            } else if (packet.ipAddress() == null && packet.rawAddress() != null) {
+                scenario = "ADDRESS_ONLY";
+                pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес", "Только адрес"));
+                warningCount.incrementAndGet();
+                scenarioAddrOnlyCount.incrementAndGet();
+            } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
+                scenario = "SUCCESS";
+                scenarioMatchCount.incrementAndGet();
+            }
+
+            // Создаем DTO и отправляем на веб-сервер
+            if (webServer != null) {
+                // Определяем категорию одежды и сезон на основе сценария
+                String clothingCategory = determineClothingCategory(location.latitude());
+                String season = determineSeason(location.latitude());
+                int price = determinePrice(clothingCategory);
+                int quantity = 1 + random.nextInt(3); // 1-3 единицы
+
+                TelemetryDto dto = new TelemetryDto(
+                    packet.deviceId(),  // userId = deviceId (хэш IP)
+                    packet.appKey(),
+                    location.region(),
+                    finalCity,
+                    finalLat,
+                    finalLon,
+                    clothingCategory,
+                    season,
+                    price,
+                    quantity,
+                    scenario,
+                    java.time.LocalDateTime.now().toString()
+                );
+                webServer.addEvent(dto);
+            }
+
+            // 7. Детектор подозрительной активности
+            String activityCategory = determineActivityCategory(packet, location);
+            Optional<SuspiciousActivityDetector.SuspiciousEvent> suspicious = 
+                suspiciousDetector.analyze(ipHash, activityCategory, "CURRENT");
+
+            if (suspicious.isPresent()) {
+                suspiciousCount.incrementAndGet();
+                pendingWarnings.add(new LogEntry(
+                    packet.deviceId(),
+                    "Подозрительная активность: " + suspicious.get().reason() + 
+                    " (риск: " + suspicious.get().risk() + ")",
+                    "Подозрение"
+                ));
+                warningCount.incrementAndGet();
+            }
+            
+        } catch (Exception e) {  // ← теперь здесь всё правильно
+            pendingErrors.add(new LogEntry(packet.deviceId(), e.getMessage(), "Системная ошибка"));
+            errorCount.incrementAndGet();
+        }
 
             // updateInterval = BatchUpdateCalculator.calculateUpdateInterval(packets.size(), delayPerPacket);
             // System.out.println("[DEBUG] totalPackets=" + packets.size() + ", delayPerPacket=" + delayPerPacket + ", updateInterval=" + updateInterval);
@@ -753,6 +784,12 @@ public class JavaFXDashboardApp extends Application {
                     statisticsLabel.setText(currentText + String.format("\nВремя: %d мс\n", processingTime));
                 }
             });
+
+            // === ЗАВЕРШЕНИЕ ОБРАБОТКИ ===
+            System.out.println("[BAN] Забанено запросов: " + bannedCount.get());
+            System.out.println("[BAN] Подозрительных активностей: " + suspiciousCount.get());
+            System.out.println("[BAN] Активных банов: " + banManager.getActiveBans());
+
         });
     }
 
@@ -925,6 +962,74 @@ public class JavaFXDashboardApp extends Application {
             System.err.println("[SECURITY] Ошибка рефлексии: " + e.getMessage());
         }
         return false;
+    }
+
+    /**
+     * Определяет категорию одежды на основе широты (сезонности региона).
+     */
+    private String determineClothingCategory(double latitude) {
+        Random random = new Random();
+        if (latitude > 60) {
+            // Север - преимущественно зимняя одежда
+            return random.nextDouble() < 0.7 ? "ШУБА" : "ФУТБОЛКА";
+        } else if (latitude > 55) {
+            // Средняя полоса
+            return random.nextDouble() < 0.4 ? "ПУХОВИК" : "КУРТКА-ВЕТРОВКА";
+        } else if (latitude > 47) {
+            // Юг
+            return random.nextDouble() < 0.5 ? "ПАНАМКА" : "ДЖИНСЫ";
+        } else {
+            // Крайний юг
+            return random.nextDouble() < 0.7 ? "ФУТБОЛКА" : "ШОРТЫ";
+        }
+    }
+
+    /**
+     * Определяет сезон на основе широты.
+     */
+    private String determineSeason(double latitude) {
+        if (latitude > 55) return "ЗИМА";
+        else if (latitude > 47) return "МЕЖСЕЗОН";
+        else return "ЛЕТО";
+    }
+
+    /**
+     * Определяет цену на основе категории.
+     */
+    private int determinePrice(String category) {
+        return switch (category) {
+            case "ШУБА" -> 80000;
+            case "ПУХОВИК" -> 25000;
+            case "ПАЛЬТО" -> 35000;
+            case "КУРТКА-ВЕТРОВКА" -> 8000;
+            case "ДЖИНСЫ" -> 4500;
+            case "КРОССОВКИ" -> 7000;
+            case "ПАНАМКА" -> 1500;
+            case "ФУТБОЛКА" -> 1200;
+            case "ШОРТЫ" -> 2000;
+            case "САНДАЛИИ" -> 3500;
+            default -> 3000;
+        };
+    }
+
+    /**
+     * Определяет категорию активности для детектора подозрительных паттернов.
+     * Использует категорию одежды из DataPacket.
+     */
+    private String determineActivityCategory(DataPacket packet, GeoLocation location) {
+        // Если в пакете есть категория одежды - используем её
+        if (packet.clothingCategory() != null && !packet.clothingCategory().isEmpty()) {
+            return packet.clothingCategory();
+        }
+        // Иначе определяем по сценарию
+        if (packet.ipAddress() != null && packet.rawAddress() != null) {
+            return "SUCCESS";
+        } else if (packet.ipAddress() != null) {
+            return "IP_ONLY";
+        } else if (packet.rawAddress() != null) {
+            return "ADDRESS_ONLY";
+        }
+        return "UNKNOWN";
     }
 
     public static void main(String[] args) {

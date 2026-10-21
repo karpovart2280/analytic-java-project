@@ -82,12 +82,17 @@ public class SimpleWebServer {
             for (int i = 0; i < recentEvents.size(); i++) {
                 TelemetryDto e = recentEvents.get(i);
                 json.append("  {\n")
+                    .append("    \"userId\": \"").append(e.userId()).append("\",\n")
                     .append("    \"appKey\": \"").append(e.appKey()).append("\",\n")
                     .append("    \"scenario\": \"").append(e.scenario()).append("\",\n")
-                    .append("    \"city\": \"").append(e.resolvedCity()).append("\",\n")
-                    .append("    \"address\": \"").append(e.rawAddress() != null ? e.rawAddress().replace("\"", "\\\"") : "Не указан").append("\",\n")
-                    .append("    \"ipHash\": \"").append(e.ipHash() != null ? e.ipHash() : "Не указан").append("\",\n")
-                    .append("    \"coords\": [").append(e.latitude()).append(", ").append(e.longitude()).append("]\n")
+                    .append("    \"city\": \"").append(e.city()).append("\",\n")
+                    .append("    \"region\": \"").append(e.region()).append("\",\n")
+                    .append("    \"clothingCategory\": \"").append(e.clothingCategory()).append("\",\n")
+                    .append("    \"season\": \"").append(e.season()).append("\",\n")
+                    .append("    \"price\": ").append(e.priceRub()).append(",\n")
+                    .append("    \"quantity\": ").append(e.quantity()).append(",\n")
+                    .append("    \"coords\": [").append(e.latitude()).append(", ").append(e.longitude()).append("],\n")
+                    .append("    \"timestamp\": \"").append(e.timestamp()).append("\"\n")
                     .append("  }").append(i < recentEvents.size() - 1 ? "," : "").append("\n");
             }
             json.append("]");

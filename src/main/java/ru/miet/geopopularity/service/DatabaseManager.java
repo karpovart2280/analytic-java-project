@@ -1,12 +1,19 @@
 package ru.miet.geopopularity.service;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.util.AppErrLog;
-
-import java.io.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
 
 /**
  * Менеджер для работы с файлом "базы данных".
@@ -35,83 +42,98 @@ public class DatabaseManager {
      * 
      * @return список прочитанных пакетов
      */
-    public List<DataPacket> readAll() {
+        public List<DataPacket> readAll() {
         cache.clear();
         File dbFile = new File(databaseFilePath);
 
-        // Проверяем существование файла (требование ЛР4: использование класса File)
         if (!dbFile.exists()) {
             System.out.println("[DB] Файл базы данных не существует: " + databaseFilePath);
             return cache;
         }
 
         try (BufferedReader reader = new BufferedReader(new FileReader(dbFile))) {
-            String line;
-            DataPacket currentPacket = null;
-            String appKey = null, deviceId = null, ipAddress = null, rawAddress = null;
+            String appKey = "";
+            String deviceId = "";
+            String ipAddress = null;
+            String rawAddress = null;
             Map<String, Integer> moduleUsage = new HashMap<>();
+            
+            // Переменные для новых полей
+            String clothingCategory = "НЕИЗВЕСТНО";
+            String season = "МЕЖСЕЗОН";
+            int priceRub = 0;
+            int quantity = 1;
 
+            String line;
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
+                if (line.isEmpty()) continue;
 
                 if (line.equals(RECORD_SEPARATOR)) {
-                    // Конец записи — сохраняем пакет
-                    if (currentPacket != null) {
-                        cache.add(currentPacket);
-                    }
-                    currentPacket = null;
+                    // При встрече разделителя создаем объект и добавляем в кэш
+                    DataPacket packet = new DataPacket(
+                        appKey, deviceId, ipAddress, rawAddress, 
+                        moduleUsage, clothingCategory, season, priceRub, quantity
+                    );
+                    cache.add(packet);
+
+                    // Сбрасываем переменные для следующей записи
+                    appKey = ""; deviceId = ""; ipAddress = null; rawAddress = null;
                     moduleUsage = new HashMap<>();
+                    clothingCategory = "НЕИЗВЕСТНО"; season = "МЕЖСЕЗОН";
+                    priceRub = 0; quantity = 1;
                     continue;
                 }
 
-                if (line.startsWith("appKey")) {
-                    appKey = line.split(FIELD_SEPARATOR, 2)[1];
-                } else if (line.startsWith("deviceId")) {
-                    deviceId = line.split(FIELD_SEPARATOR, 2)[1];
-                } else if (line.startsWith("ipAddress")) {
-                    ipAddress = line.split(FIELD_SEPARATOR, 2)[1];
-                } else if (line.startsWith("rawAddress")) {
-                    rawAddress = line.split(FIELD_SEPARATOR, 2)[1];
+                // Парсинг полей
+                if (line.startsWith("appKey" + FIELD_SEPARATOR)) {
+                    appKey = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                } else if (line.startsWith("deviceId" + FIELD_SEPARATOR)) {
+                    deviceId = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                } else if (line.startsWith("ipAddress" + FIELD_SEPARATOR)) {
+                    String val = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                    ipAddress = "null".equals(val) ? null : val;
+                } else if (line.startsWith("rawAddress" + FIELD_SEPARATOR)) {
+                    String val = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                    rawAddress = "null".equals(val) ? null : val;
                 } else if (line.startsWith("moduleUsage.")) {
-                    String[] parts = line.substring(12).split(FIELD_SEPARATOR, 2);
+                    String[] parts = line.split("\\" + FIELD_SEPARATOR);
                     if (parts.length == 2) {
-                        moduleUsage.put(parts[0], Integer.parseInt(parts[1]));
+                        String key = parts[0].substring("moduleUsage.".length());
+                        moduleUsage.put(key, Integer.parseInt(parts[1].trim()));
                     }
-                }
-
-                // Создаём пакет, когда все поля заполнены
-                if (appKey != null && deviceId != null && currentPacket == null) {
-                    currentPacket = new DataPacket(appKey, deviceId, ipAddress, rawAddress, moduleUsage);
+                } 
+                else if (line.startsWith("clothingCategory" + FIELD_SEPARATOR)) {
+                    clothingCategory = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                } else if (line.startsWith("season" + FIELD_SEPARATOR)) {
+                    season = line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim();
+                } else if (line.startsWith("priceRub" + FIELD_SEPARATOR)) {
+                    priceRub = Integer.parseInt(line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim());
+                } else if (line.startsWith("quantity" + FIELD_SEPARATOR)) {
+                    quantity = Integer.parseInt(line.substring(line.indexOf(FIELD_SEPARATOR) + 1).trim());
                 }
             }
+            
+            System.out.println("[DB] Прочитано записей из файла: " + cache.size());
+            return cache;
 
-            // Добавляем последний пакет
-            if (currentPacket != null) {
-                cache.add(currentPacket);
-            }
-
-            System.out.println("[DB] Прочитано записей: " + cache.size());
-            errLog.logInfo("Чтение из БД: " + cache.size() + " записей");
-
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             errLog.addErrWithLog(e);
             System.err.println("[DB] Ошибка чтения: " + e.getMessage());
+            return cache;
         }
-
-        return cache;
     }
 
     /**
      * Записывает все объекты в файл базы данных.
-     * Использует BufferedWriter для эффективной записи (требование ЛР4).
      * 
      * @param packets список пакетов для записи
      * @return true если запись успешна
      */
-    public boolean writeAll(List<DataPacket> packets) {
+        public boolean writeAll(List<DataPacket> packets) {
         File dbFile = new File(databaseFilePath);
 
-        // Создаём директории, если их нет (требование ЛР4: использование mkdirs)
+        // Создаём директории, если их нет
         File parentDir = dbFile.getParentFile();
         if (parentDir != null && !parentDir.exists()) {
             parentDir.mkdirs();
@@ -133,6 +155,15 @@ public class DatabaseManager {
                     writer.write("moduleUsage." + entry.getKey() + FIELD_SEPARATOR + entry.getValue());
                     writer.newLine();
                 }
+
+                writer.write("clothingCategory" + FIELD_SEPARATOR + (packet.clothingCategory() != null ? packet.clothingCategory() : "НЕИЗВЕСТНО"));
+                writer.newLine();
+                writer.write("season" + FIELD_SEPARATOR + (packet.season() != null ? packet.season() : "МЕЖСЕЗОН"));
+                writer.newLine();
+                writer.write("priceRub" + FIELD_SEPARATOR + packet.priceRub());
+                writer.newLine();
+                writer.write("quantity" + FIELD_SEPARATOR + packet.quantity());
+                writer.newLine();
 
                 writer.write(RECORD_SEPARATOR);
                 writer.newLine();

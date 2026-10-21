@@ -3,12 +3,11 @@ package ru.miet.geopopularity.dto;
 public record GeoLocation(
         String country,
         String region,
-        String district,
         String city,
-        String building,
         double latitude,
         double longitude,
-        LocationSource source
+        int population,
+        boolean urban
 ) {
     public GeoLocation withSource(LocationSource newSource) {
         return new GeoLocation(country, region, district, city, building, 
