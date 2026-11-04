@@ -14,26 +14,29 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundFill;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.dto.GeoLocation;
@@ -49,6 +52,7 @@ import ru.miet.geopopularity.service.StubIpValidator;
 import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
 import ru.miet.geopopularity.util.MarketplaceCsvRepository;
+import ru.miet.geopopularity.util.RandomPacketGenerator;
 
 public class JavaFXDashboardApp extends Application {
 
@@ -79,7 +83,6 @@ public class JavaFXDashboardApp extends Application {
     private TabPane tabPane;
     private ListView<String> warningsList;
     private ListView<String> errorsList;
-    private Label statisticsLabel;
     private TextField batchSizeField;
     private TextField conflictThresholdField;
     private Button startButton;
@@ -92,29 +95,47 @@ public class JavaFXDashboardApp extends Application {
     private InteractiveChartView stabilityChartView;
     private InteractiveChartView appActivityChartView;
     private boolean isGraphicsTabVisible = false;
-    private ScrollPane statisticsScrollPane;
     private TableView<ProductOffer> marketplaceCatalogTable;
     private javafx.collections.transformation.FilteredList<ProductOffer> filteredCatalogOffers;
     private ComboBox<String> marketplaceSeasonFilter;
     private ImageView seasonCategoryChart;
     private ImageView seasonShopRevenueChart;
     private Label marketplaceCatalogSummary;
-
     
     // Состояние переключателя вида графика
     private boolean isCumulativeView = true;
     private Label cumulativeModeLabel;
     private Label differentialModeLabel;
+    
+    // Карточки метрик для Statistics
+    private VBox processedLabel;
+    private VBox successRateLabel;
+    private VBox warningsCountLabel;
+    private VBox errorsCountLabel;
+    private VBox topCityLabel;
+    private VBox revenueLabel;
+    private ProgressIndicator progressIndicator;
+    private Label progressLabel;
+    
+    // Статус-бар
+    private Label statusBarText;
+    
+    // Чекбокс для случайных пакетов с ошибками
+    private CheckBox injectErrorsCheckBox;
 
     @Override
     public void start(Stage primaryStage) {
         errLog = new AppErrLog();
-        primaryStage.setTitle("GeoPopularity Dashboard - JavaFX");
+        primaryStage.setTitle("GeoPopularity Dashboard — Аналитика маркетплейса");
+        
+        // Основной контейнер с вкладками и статус-баром
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color: #1e1e1e;");
         
         tabPane = new TabPane();
         tabPane.setStyle("-fx-background-color: #1e1e1e;");
-        tabPane.setTabMinWidth(120);
-        tabPane.setTabMaxWidth(120);
+        tabPane.setTabMinWidth(100);
+        tabPane.setTabMaxWidth(150);
         
         tabPane.getTabs().addAll(
             createStatisticsTab(),
@@ -136,7 +157,13 @@ public class JavaFXDashboardApp extends Application {
             }
         });
         
-        Scene scene = new Scene(tabPane, 1200, 800);
+        root.setCenter(tabPane);
+        
+        // Статус-бар внизу
+        HBox statusBar = createStatusBar();
+        root.setBottom(statusBar);
+        
+        Scene scene = new Scene(root, 1400, 900);
         java.net.URL cssUrl = getClass().getResource("/css/dark-theme.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
@@ -152,6 +179,27 @@ public class JavaFXDashboardApp extends Application {
             showError("Не удалось загрузить каталог маркетплейса: " + exception.getMessage());
         }
     }
+    
+    private HBox createStatusBar() {
+        HBox statusBar = new HBox(15);
+        statusBar.setPadding(new Insets(8, 15, 8, 15));
+        statusBar.setAlignment(Pos.CENTER_LEFT);
+        statusBar.setStyle("-fx-background-color: #2d2d2d; -fx-border-color: #3d3d3d; -fx-border-width: 1 0 0 0;");
+        
+        progressIndicator = new ProgressIndicator(0);
+        progressIndicator.setProgress(0);
+        progressIndicator.setStyle("-fx-accent: #0078d4;");
+        progressIndicator.setPrefSize(20, 20);
+        
+        statusBarText = new Label("Готов к работе");
+        statusBarText.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 12px;");
+        
+        VBox.setVgrow(progressIndicator, Priority.NEVER);
+        HBox.setHgrow(statusBarText, Priority.ALWAYS);
+        
+        statusBar.getChildren().addAll(progressIndicator, statusBarText);
+        return statusBar;
+    }
 
     // ==================== UI BUILDERS ====================
 
@@ -163,60 +211,113 @@ public class JavaFXDashboardApp extends Application {
         content.setPadding(new Insets(15));
         content.setStyle("-fx-background-color: #252525;");
         
-        Label titleLabel = new Label("Статистика обработки");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        Label titleLabel = new Label("Обзор аналитики");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
         
-        statisticsLabel = new Label();
-        statisticsLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
-        statisticsLabel.setWrapText(true);
-        statisticsLabel.setMaxWidth(Double.MAX_VALUE);
-        statisticsLabel.setMinHeight(500); // Увеличиваем минимальную высоту
-        statisticsLabel.setMaxHeight(Double.MAX_VALUE); // Разрешаем расти
+        // Карточки метрик в сетке 3x2
+        GridPane metricsGrid = new GridPane();
+        metricsGrid.setHgap(12);
+        metricsGrid.setVgap(12);
+        
+        processedLabel = createMetricCard("Обработано", "0 / 0", "пакетов", "#0078d4");
+        successRateLabel = createMetricCard("Успешность", "0%", "корректных пакетов", "#00cc66");
+        warningsCountLabel = createMetricCard("Предупреждения", "0", "warnings", "#ffaa00");
+        errorsCountLabel = createMetricCard("Ошибки", "0", "errors", "#ff4444");
+        topCityLabel = createMetricCard("Топ город", "—", "по пакетам", "#9b59b6");
+        revenueLabel = createMetricCard("Выручка", "0 руб.", "по заказам", "#1abc9c");
+        
+        metricsGrid.add(processedLabel, 0, 0);
+        metricsGrid.add(successRateLabel, 1, 0);
+        metricsGrid.add(warningsCountLabel, 2, 0);
+        metricsGrid.add(errorsCountLabel, 0, 1);
+        metricsGrid.add(topCityLabel, 1, 1);
+        metricsGrid.add(revenueLabel, 2, 1);
+        
+        // Прогресс-бар обработки
+        HBox progressBox = new HBox(10);
+        progressBox.setAlignment(Pos.CENTER_LEFT);
+        Label progressTitle = new Label("Прогресс обработки:");
+        progressTitle.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 12px;");
+        
+        progressLabel = new Label("0%");
+        progressLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold;");
+        
+        javafx.scene.control.ProgressBar progressBar = new javafx.scene.control.ProgressBar(0);
+        progressBar.setStyle("-fx-accent: #0078d4;");
+        progressBar.setPrefHeight(8);
+        HBox.setHgrow(progressBar, Priority.ALWAYS);
+        
+        progressBox.getChildren().addAll(progressTitle, progressBar, progressLabel);
+        
+        // График по городам
+        Label chartTitle = new Label("Распределение по городам");
+        chartTitle.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 14px; -fx-font-weight: bold;");
         
         cityChartView = new ImageView();
-        cityChartView.setFitWidth(800);
+        cityChartView.setFitWidth(1200);
         cityChartView.setPreserveRatio(true);
-        cityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        cityChartView.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #3d3d3d; -fx-border-radius: 5;");
         
-        // Оборачиваем label в VBox с приоритетом роста
-        VBox statsContainer = new VBox(statisticsLabel);
-        VBox.setVgrow(statisticsLabel, Priority.ALWAYS);
+        VBox chartContainer = new VBox(8, chartTitle, cityChartView);
+        chartContainer.setStyle("-fx-background-color: #2d2d2d; -fx-padding: 10; -fx-border-radius: 5;");
         
-        content.getChildren().addAll(titleLabel, statsContainer, cityChartView);
+        content.getChildren().addAll(titleLabel, metricsGrid, progressBox, chartContainer);
         
-        statisticsScrollPane = new ScrollPane(content);
-        statisticsScrollPane.setFitToWidth(true);
-        statisticsScrollPane.setFitToHeight(true);
-        statisticsScrollPane.setStyle("-fx-background-color: #252525;");
-
-        tab.setContent(statisticsScrollPane);
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: #252525;");
+        tab.setContent(scrollPane);
         return tab;
+    }
+    
+    private VBox createMetricCard(String title, String value, String subtitle, String color) {
+        VBox card = new VBox(4);
+        card.setPadding(new Insets(12));
+        card.setAlignment(Pos.CENTER);
+        card.setPrefHeight(100);
+        card.setStyle("-fx-background-color: #2d2d2d; -fx-background-radius: 8; -fx-border-color: " + color + "; -fx-border-width: 2; -fx-border-radius: 8;");
+        
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 11px;");
+        
+        Label valueLabel = new Label(value);
+        valueLabel.setStyle("-fx-text-fill: " + color + "; -fx-font-size: 22px; -fx-font-weight: bold;");
+        
+        Label subtitleLabel = new Label(subtitle);
+        subtitleLabel.setStyle("-fx-text-fill: #666666; -fx-font-size: 10px;");
+        
+        card.getChildren().addAll(titleLabel, valueLabel, subtitleLabel);
+        return card;
     }
 
     private Tab createWarningsTab() {
         Tab tab = new Tab("Warnings");
         tab.setClosable(false);
         
-        Label titleLabel = new Label("Warnings");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(15));
+        content.setStyle("-fx-background-color: #252525;");
         
+        Label titleLabel = new Label("⚠ Предупреждения");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ffaa00;");
+        
+        HBox filterRow = new HBox(10);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
         Label filterLabel = new Label("Фильтр:");
         filterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px;");
         
         warningFilterCombo = new ComboBox<>();
-        warningFilterCombo.getItems().addAll("Все", "Только IP", "Только адрес", "Конфликт", "Невалидный IP");
+        warningFilterCombo.getItems().addAll("Все", "Только IP", "Только адрес", "Конфликт IP/Адрес");
         warningFilterCombo.setValue("Все");
         warningFilterCombo.setStyle("-fx-background-color: #333333; -fx-text-fill: #ffffff;");
         warningFilterCombo.setOnAction(e -> {
             String filter = warningFilterCombo.getValue();
             state.filteredWarnings.setPredicate(item -> filter.equals("Все") || item.substring(item.lastIndexOf("|") + 1).equals(filter));
         });
-        
-        HBox filterRow = new HBox(10, filterLabel, warningFilterCombo);
-        filterRow.setAlignment(Pos.CENTER_LEFT);
+        filterRow.getChildren().addAll(filterLabel, warningFilterCombo);
         
         warningsList = new ListView<>();
-        warningsList.setFixedCellSize(24); // Фиксированная высота ячейки = виртуализация
+        warningsList.setFixedCellSize(24);
         warningsList.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
         warningsList.setItems(state.filteredWarnings);
         warningsList.setCellFactory(param -> new ListCell<>() {
@@ -232,20 +333,18 @@ public class JavaFXDashboardApp extends Application {
                 }
             }
         });
+        VBox.setVgrow(warningsList, Priority.ALWAYS);
         
         warningStatsText = new Label("Всего: 0 | Конфликтов: 0 | Только IP: 0 | Только адрес: 0");
         warningStatsText.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: #aaaaaa; -fx-font-size: 12px; -fx-padding: 10;");
         warningStatsText.setMaxWidth(Double.MAX_VALUE);
         
-        VBox topContainer = new VBox(10, titleLabel, filterRow, warningsList);
-        topContainer.setPadding(new Insets(10, 10, 5, 10));
-        VBox.setVgrow(warningsList, Priority.ALWAYS);
-        topContainer.setStyle("-fx-background-color: #1e1e1e;");
+        content.getChildren().addAll(titleLabel, filterRow, warningsList);
         
         BorderPane mainLayout = new BorderPane();
-        mainLayout.setCenter(topContainer);
+        mainLayout.setCenter(content);
         mainLayout.setBottom(warningStatsText);
-        mainLayout.setStyle("-fx-background-color: #1e1e1e;");
+        mainLayout.setStyle("-fx-background-color: #252525;");
         
         tab.setContent(mainLayout);
         return tab;
@@ -255,9 +354,15 @@ public class JavaFXDashboardApp extends Application {
         Tab tab = new Tab("Errors");
         tab.setClosable(false);
         
-        Label titleLabel = new Label("Errors");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(15));
+        content.setStyle("-fx-background-color: #252525;");
         
+        Label titleLabel = new Label("✖ Ошибки");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ff4444;");
+        
+        HBox filterRow = new HBox(10);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
         Label filterLabel = new Label("Фильтр:");
         filterLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 12px;");
         
@@ -269,9 +374,7 @@ public class JavaFXDashboardApp extends Application {
             String filter = errorFilterCombo.getValue();
             state.filteredErrors.setPredicate(item -> filter.equals("Все") || item.substring(item.lastIndexOf("|") + 1).equals(filter));
         });
-        
-        HBox filterRow = new HBox(10, filterLabel, errorFilterCombo);
-        filterRow.setAlignment(Pos.CENTER_LEFT);
+        filterRow.getChildren().addAll(filterLabel, errorFilterCombo);
         
         errorsList = new ListView<>();
         errorsList.setFixedCellSize(24);
@@ -290,20 +393,18 @@ public class JavaFXDashboardApp extends Application {
                 }
             }
         });
+        VBox.setVgrow(errorsList, Priority.ALWAYS);
         
         errorStatsText = new Label("Всего: 0 | Невалидный IP: 0 | Оба null: 0 | Утечка IP: 0 | Системные: 0");
         errorStatsText.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: #aaaaaa; -fx-font-size: 12px; -fx-padding: 10;");
         errorStatsText.setMaxWidth(Double.MAX_VALUE);
         
-        VBox topContainer = new VBox(10, titleLabel, filterRow, errorsList);
-        topContainer.setPadding(new Insets(10, 10, 5, 10));
-        VBox.setVgrow(errorsList, Priority.ALWAYS);
-        topContainer.setStyle("-fx-background-color: #1e1e1e;");
+        content.getChildren().addAll(titleLabel, filterRow, errorsList);
         
         BorderPane mainLayout = new BorderPane();
-        mainLayout.setCenter(topContainer);
+        mainLayout.setCenter(content);
         mainLayout.setBottom(errorStatsText);
-        mainLayout.setStyle("-fx-background-color: #1e1e1e;");
+        mainLayout.setStyle("-fx-background-color: #252525;");
         
         tab.setContent(mainLayout);
         return tab;
@@ -313,51 +414,77 @@ public class JavaFXDashboardApp extends Application {
         Tab tab = new Tab("Management");
         tab.setClosable(false);
         
-        VBox content = new VBox(15);
-        content.setPadding(new Insets(20));
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(30));
         content.setStyle("-fx-background-color: #252525;");
         content.setAlignment(Pos.CENTER);
         
-        Label titleLabel = new Label("Управление обработкой");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        Label titleLabel = new Label("⚙ Управление обработкой");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        
+        // Панель настроек
+        VBox settingsPanel = new VBox(15);
+        settingsPanel.setPadding(new Insets(20));
+        settingsPanel.setStyle("-fx-background-color: #2d2d2d; -fx-background-radius: 8; -fx-border-color: #3d3d3d; -fx-border-radius: 8;");
+        settingsPanel.setMaxWidth(400);
         
         GridPane grid = new GridPane();
         grid.setHgap(15);
         grid.setVgap(15);
+        grid.setAlignment(Pos.CENTER);
         
         Label batchSizeLabel = new Label("Размер батча:");
-        batchSizeLabel.setStyle("-fx-text-fill: #ffffff;");
+        batchSizeLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 14px;");
         batchSizeField = new TextField("500");
         batchSizeField.setPrefWidth(200);
-        batchSizeField.setStyle("-fx-background-color: #3c3c3c; -fx-text-fill: #ffffff;");
+        batchSizeField.setStyle("-fx-background-color: #3c3c3c; -fx-text-fill: #ffffff; -fx-padding: 5;");
         
         Label thresholdLabel = new Label("Порог конфликта (км):");
-        thresholdLabel.setStyle("-fx-text-fill: #ffffff;");
+        thresholdLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 14px;");
         conflictThresholdField = new TextField("50");
         conflictThresholdField.setPrefWidth(200);
-        conflictThresholdField.setStyle("-fx-background-color: #3c3c3c; -fx-text-fill: #ffffff;");
+        conflictThresholdField.setStyle("-fx-background-color: #3c3c3c; -fx-text-fill: #ffffff; -fx-padding: 5;");
         
         grid.add(batchSizeLabel, 0, 0);
         grid.add(batchSizeField, 1, 0);
         grid.add(thresholdLabel, 0, 1);
         grid.add(conflictThresholdField, 1, 1);
         
+        // Чекбокс для инъекции ошибок
+        injectErrorsCheckBox = new CheckBox("Добавить случайные пакеты с ошибками (~20% от батча)");
+        injectErrorsCheckBox.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 13px;");
+        injectErrorsCheckBox.setSelected(true);
+        injectErrorsCheckBox.setPadding(new Insets(5, 0, 5, 0));
+        
+        VBox optionsBox = new VBox(10, grid, injectErrorsCheckBox);
+        settingsPanel.getChildren().add(optionsBox);
+        
+        // Кнопки управления
         HBox buttonBox = new HBox(15);
         buttonBox.setAlignment(Pos.CENTER);
         
-        startButton = new Button("Старт");
-        startButton.setPrefWidth(120);
-        startButton.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20 10 20;");
+        startButton = new Button("▶ Старт");
+        startButton.setPrefWidth(150);
+        startButton.setPrefHeight(40);
+        startButton.setStyle("-fx-background-color: #0078d4; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
         startButton.setOnAction(e -> startProcessing());
         
-        stopButton = new Button("Стоп");
-        stopButton.setPrefWidth(120);
+        stopButton = new Button("⏹ Стоп");
+        stopButton.setPrefWidth(150);
+        stopButton.setPrefHeight(40);
         stopButton.setDisable(true);
-        stopButton.setStyle("-fx-background-color: #d44040; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20 10 20;");
+        stopButton.setStyle("-fx-background-color: #d44040; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
         stopButton.setOnAction(e -> stopProcessing());
         
         buttonBox.getChildren().addAll(startButton, stopButton);
-        content.getChildren().addAll(titleLabel, grid, buttonBox);
+        
+        // Описание
+        Label description = new Label("Настройте параметры и нажмите Старт для начала обработки пакетов данных");
+        description.setStyle("-fx-text-fill: #666666; -fx-font-size: 12px;");
+        description.setWrapText(true);
+        description.setMaxWidth(400);
+        
+        content.getChildren().addAll(titleLabel, settingsPanel, buttonBox, description);
         tab.setContent(content);
         return tab;
     }
@@ -370,9 +497,12 @@ public class JavaFXDashboardApp extends Application {
         content.setPadding(new Insets(15));
         content.setStyle("-fx-background-color: #252525;");
         
-        Label titleLabel = new Label("Графики анализа данных");
-        titleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        Label titleLabel = new Label("📊 Графики анализа данных");
+        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
         
+        // Переключатель режима
+        HBox modeSelector = new HBox(5);
+        modeSelector.setAlignment(Pos.CENTER_LEFT);
         Label modeTitle = new Label("Режим отображения:");
         modeTitle.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 12px;");
         
@@ -387,30 +517,35 @@ public class JavaFXDashboardApp extends Application {
         differentialModeLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 13px; -fx-cursor: hand; -fx-padding: 5 10 5 10;");
         differentialModeLabel.setOnMouseClicked(e -> switchToCumulativeMode(false));
         
-        HBox modeSelector = new HBox(5, modeTitle, cumulativeModeLabel, separator, differentialModeLabel);
-        modeSelector.setAlignment(Pos.CENTER_LEFT);
+        modeSelector.getChildren().addAll(modeTitle, cumulativeModeLabel, separator, differentialModeLabel);
+        
+        // График стабильности
+        VBox stabilityPanel = new VBox(8);
+        stabilityPanel.setPadding(new Insets(10));
+        stabilityPanel.setStyle("-fx-background-color: #2d2d2d; -fx-background-radius: 8; -fx-border-color: #3d3d3d; -fx-border-radius: 8;");
         
         Label stabilityLabel = new Label("Стабильность обработки");
         stabilityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
         
         stabilityChartView = new InteractiveChartView();
-        stabilityChartView.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #444444; -fx-border-width: 1;");
-        stabilityChartView.setPrefSize(800, 400);
-        HBox stabilityContainer = new HBox(stabilityChartView);
-        stabilityContainer.setMaxWidth(800);
-        stabilityContainer.setAlignment(Pos.CENTER_LEFT);
+        stabilityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        stabilityChartView.setPrefSize(1200, 400);
+        stabilityPanel.getChildren().addAll(stabilityLabel, stabilityChartView);
+        
+        // График активности
+        VBox activityPanel = new VBox(8);
+        activityPanel.setPadding(new Insets(10));
+        activityPanel.setStyle("-fx-background-color: #2d2d2d; -fx-background-radius: 8; -fx-border-color: #3d3d3d; -fx-border-radius: 8;");
         
         Label appActivityLabel = new Label("Активность на маркетплейсе");
         appActivityLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-font-size: 14px;");
         
         appActivityChartView = new InteractiveChartView();
-        appActivityChartView.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #444444; -fx-border-width: 1;");
-        appActivityChartView.setPrefSize(800, 400);
-        HBox appActivityContainer = new HBox(appActivityChartView);
-        appActivityContainer.setMaxWidth(800);
-        appActivityContainer.setAlignment(Pos.CENTER_LEFT);
+        appActivityChartView.setStyle("-fx-background-color: #1e1e1e;");
+        appActivityChartView.setPrefSize(1200, 400);
+        activityPanel.getChildren().addAll(appActivityLabel, appActivityChartView);
         
-        content.getChildren().addAll(titleLabel, modeSelector, stabilityLabel, stabilityContainer, appActivityLabel, appActivityContainer);
+        content.getChildren().addAll(titleLabel, modeSelector, stabilityPanel, activityPanel);
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -425,27 +560,38 @@ public class JavaFXDashboardApp extends Application {
         Tab tab = new Tab("Marketplace");
         tab.setClosable(false);
 
-        Label title = new Label("Каталог и сезонная аналитика маркетплейса");
+        VBox content = new VBox(14);
+        content.setPadding(new Insets(16));
+        content.setStyle("-fx-background-color: #252525;");
+        
+        Label title = new Label("🛒 Каталог и аналитика маркетплейса");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
+        
+        // Панель фильтров
+        HBox filterRow = new HBox(10);
+        filterRow.setAlignment(Pos.CENTER_LEFT);
         Label seasonLabel = new Label("Сезон:");
         seasonLabel.setStyle("-fx-text-fill: #ffffff;");
         marketplaceSeasonFilter = new ComboBox<>();
         marketplaceSeasonFilter.getItems().addAll("Все сезоны", "лето", "зима", "межсезонье", "круглогодичный");
         marketplaceSeasonFilter.setValue("Все сезоны");
+        marketplaceSeasonFilter.setStyle("-fx-background-color: #333333; -fx-text-fill: #ffffff;");
         marketplaceSeasonFilter.setOnAction(event -> {
             updateMarketplaceCatalogFilter();
             updateMarketplaceVisuals();
         });
-        HBox filterRow = new HBox(10, seasonLabel, marketplaceSeasonFilter);
-        filterRow.setAlignment(Pos.CENTER_LEFT);
+        filterRow.getChildren().addAll(seasonLabel, marketplaceSeasonFilter);
 
-        marketplaceCatalogSummary = new Label("Предложений каталога: 0");
-        marketplaceCatalogSummary.setStyle("-fx-text-fill: #aaaaaa;");
+        marketplaceCatalogSummary = new Label("Предложений каталога: 0 | Событий телеметрии: 0");
+        marketplaceCatalogSummary.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 12px;");
+        
+        // Таблица каталога
         marketplaceCatalogTable = new TableView<>();
         filteredCatalogOffers = new javafx.collections.transformation.FilteredList<>(state.catalogOffers, offer -> true);
         marketplaceCatalogTable.setItems(filteredCatalogOffers);
-        marketplaceCatalogTable.setPrefHeight(280);
+        marketplaceCatalogTable.setPrefHeight(200);
         marketplaceCatalogTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        marketplaceCatalogTable.setStyle("-fx-background-color: #1e1e1e; -fx-control-inner-background: #1e1e1e;");
         marketplaceCatalogTable.getColumns().addAll(
                 textColumn("Товар", ProductOffer::productName),
                 textColumn("Категория", ProductOffer::category),
@@ -454,19 +600,37 @@ public class JavaFXDashboardApp extends Application {
                 textColumn("Сезон", ProductOffer::season)
         );
 
+        // Контейнеры для графиков с placeholder'ами
+        VBox categoryChartContainer = new VBox();
+        categoryChartContainer.setAlignment(Pos.CENTER);
+        categoryChartContainer.setPrefSize(1200, 420);
+        categoryChartContainer.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #3d3d3d; -fx-border-radius: 5;");
+        Label categoryPlaceholder = new Label("📈 Диаграмма действий по категориям появится после обработки пакетов");
+        categoryPlaceholder.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 14px;");
+        categoryChartContainer.getChildren().add(categoryPlaceholder);
+        categoryChartContainer.setId("categoryChartContainer");
+
+        VBox shopChartContainer = new VBox();
+        shopChartContainer.setAlignment(Pos.CENTER);
+        shopChartContainer.setPrefSize(1200, 420);
+        shopChartContainer.setStyle("-fx-background-color: #1e1e1e; -fx-border-color: #3d3d3d; -fx-border-radius: 5;");
+        Label shopPlaceholder = new Label("💰 Диаграмма выручки магазинов появится после обработки пакетов");
+        shopPlaceholder.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 14px;");
+        shopChartContainer.getChildren().add(shopPlaceholder);
+        shopChartContainer.setId("shopChartContainer");
+
         seasonCategoryChart = new ImageView();
-        seasonCategoryChart.setFitWidth(900);
+        seasonCategoryChart.setFitWidth(1200);
         seasonCategoryChart.setFitHeight(420);
         seasonCategoryChart.setPreserveRatio(true);
         seasonShopRevenueChart = new ImageView();
-        seasonShopRevenueChart.setFitWidth(900);
+        seasonShopRevenueChart.setFitWidth(1200);
         seasonShopRevenueChart.setFitHeight(420);
         seasonShopRevenueChart.setPreserveRatio(true);
 
-        VBox content = new VBox(14, title, filterRow, marketplaceCatalogSummary, marketplaceCatalogTable,
-                seasonCategoryChart, seasonShopRevenueChart);
-        content.setPadding(new Insets(16));
-        content.setStyle("-fx-background-color: #252525;");
+        content.getChildren().addAll(title, filterRow, marketplaceCatalogSummary, marketplaceCatalogTable,
+                categoryChartContainer, shopChartContainer);
+        
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: #252525;");
@@ -505,8 +669,28 @@ public class JavaFXDashboardApp extends Application {
                 offerCount,
                 state.productInteractions.size()
         ));
-        seasonCategoryChart.setImage(ChartFactory.createSeasonCategoryChart(state.productInteractions, season));
-        seasonShopRevenueChart.setImage(ChartFactory.createSeasonShopRevenueChart(state.productInteractions, season));
+
+        // Обновляем график по категориям
+        Image categoryImage = ChartFactory.createSeasonCategoryChart(state.productInteractions, season);
+        if (categoryImage != null) {
+            seasonCategoryChart.setImage(categoryImage);
+            VBox container = (VBox) tabPane.getScene().getRoot().lookup("#categoryChartContainer");
+            if (container != null && !container.getChildren().contains(seasonCategoryChart)) {
+                container.getChildren().clear();
+                container.getChildren().add(seasonCategoryChart);
+            }
+        }
+
+        // Обновляем график по выручке магазинов
+        Image shopImage = ChartFactory.createSeasonShopRevenueChart(state.productInteractions, season);
+        if (shopImage != null) {
+            seasonShopRevenueChart.setImage(shopImage);
+            VBox container = (VBox) tabPane.getScene().getRoot().lookup("#shopChartContainer");
+            if (container != null && !container.getChildren().contains(seasonShopRevenueChart)) {
+                container.getChildren().clear();
+                container.getChildren().add(seasonShopRevenueChart);
+            }
+        }
     }
 
     // ==================== LOGIC & PROCESSING ====================
@@ -557,15 +741,19 @@ public class JavaFXDashboardApp extends Application {
 
         Platform.runLater(() -> {
             state.reset();
-            statisticsLabel.setText("");
-            warningsList.getItems().clear();
-            errorsList.getItems().clear();
+            state.warningsData.clear();
+            state.errorsData.clear();
             if (stabilityChartView != null) stabilityChartView.resetZoom();
             if (appActivityChartView != null) appActivityChartView.resetZoom();
 
             // Очищаем буферы
             pendingWarnings.clear();
             pendingErrors.clear();
+            
+            // Сбрасываем прогресс
+            if (progressIndicator != null) progressIndicator.setProgress(0);
+            if (progressLabel != null) progressLabel.setText("0%");
+            if (statusBarText != null) statusBarText.setText("Запуск обработки...");
         });
         
         IpValidator ipValidator = new StubIpValidator();
@@ -591,12 +779,44 @@ public class JavaFXDashboardApp extends Application {
         resolver = new DefaultLocationResolver(ipValidator, ipGeocoder, addressGeocoder, errLog);
         ((DefaultLocationResolver) resolver).setConflictThresholdMeters(conflictThreshold * 1000.0);
         
-        List<DataPacket> packets = MarketplaceCsvRepository.loadPackets(
+        List<DataPacket> csvPackets = MarketplaceCsvRepository.loadPackets(
                 Path.of("data", "traffic.csv"),
                 Path.of("data", "telemetry.csv"),
                 Path.of("data", "products.csv"),
                 batchSize
         );
+        
+        // Если включена инъекция ошибок, добавляем случайные пакеты с проблемами
+        boolean injectErrors = injectErrorsCheckBox.isSelected();
+        List<DataPacket> packets;
+        if (injectErrors) {
+            int errorCountToInject = Math.max(20, batchSize / 5); // ~20% от батча
+            RandomPacketGenerator generator = new RandomPacketGenerator();
+            List<DataPacket> errorPackets = generator.generate(errorCountToInject);
+            
+            // Перемешиваем: вставляем случайные пакеты между CSV данными
+            List<DataPacket> mixedPackets = new ArrayList<>(csvPackets.size() + errorPackets.size());
+            java.util.Collections.shuffle(errorPackets);
+            int errorIdx = 0;
+            int interval = Math.max(1, csvPackets.size() / errorPackets.size());
+            
+            for (int i = 0; i < csvPackets.size() && isRunning; i++) {
+                mixedPackets.add(csvPackets.get(i));
+                if (errorIdx < errorPackets.size() && i % interval == 0 && i > 0) {
+                    mixedPackets.add(errorPackets.get(errorIdx++));
+                }
+            }
+            // Добавляем оставшиеся
+            while (errorIdx < errorPackets.size()) {
+                mixedPackets.add(errorPackets.get(errorIdx++));
+            }
+            
+            packets = mixedPackets;
+            System.out.println("[INJECT] Добавлено " + errorCountToInject + " пакетов с ошибками. Всего: " + packets.size());
+        } else {
+            packets = csvPackets;
+        }
+        
         List<ProductOffer> catalogOffers = MarketplaceCsvRepository.loadOffers(Path.of("data", "products.csv"));
         Platform.runLater(() -> {
             state.catalogOffers.setAll(catalogOffers);
@@ -640,6 +860,7 @@ public class JavaFXDashboardApp extends Application {
             }
             
             // Определяем сценарий ДО resolver, чтобы не делать лишнюю работу
+            // Только если пакет не был пропущен (bothNull/invalidIp)
             if (packet.ipAddress() != null && packet.rawAddress() == null) {
                 scenarioIpOnlyCount.incrementAndGet();
                 pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует адрес, используется только IP: " + packet.ipAddress(), "Только IP"));
@@ -648,13 +869,18 @@ public class JavaFXDashboardApp extends Application {
                 scenarioAddrOnlyCount.incrementAndGet();
                 pendingWarnings.add(new LogEntry(packet.deviceId(), "Отсутствует IP, используется только адрес: " + packet.rawAddress(), "Только адрес"));
                 warningCount.incrementAndGet();
+            } else if (packet.ipAddress() != null && packet.rawAddress() != null) {
+                // Оба есть — это нормальный сценарий, warning не нужен до resolver
             }
             
             GeoLocation location = resolver.resolve(packet);
             String city = location.city();
             
             // БЕЗОПАСНОЕ и быстрое обновление без Platform.runLater
-            state.cityStats.merge(city, 1, Integer::sum);
+            // Пропускаем "Unknown" — это значит геокодирование не определило город
+            if (!"Unknown".equals(city)) {
+                state.cityStats.merge(city, 1, Integer::sum);
+            }
             packet.productInteractions().forEach(interaction -> {
                 state.productInteractions.add(interaction);
                 String productKey = interaction.offer().productName();
@@ -792,63 +1018,77 @@ public class JavaFXDashboardApp extends Application {
                     scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
                     scenarioIpLeakCount.get());
             
-            // 4. Добавляем итоговое время
+            // 4. Обновляем статус-бар с временем
             Platform.runLater(() -> {
-                String currentText = statisticsLabel.getText();
-                if (currentText != null && !currentText.isEmpty()) {
-                    statisticsLabel.setText(currentText + String.format("\nВремя: %d мс\n", processingTime));
+                if (statusBarText != null) {
+                    statusBarText.setText(String.format("Обработка завершена за %d мс | Пакетов: %d | Warnings: %d | Errors: %d",
+                            processingTime, packets.size(), warningCount.get(), errorCount.get()));
+                }
+                if (progressIndicator != null) {
+                    progressIndicator.setProgress(1);
+                }
+                if (progressLabel != null) {
+                    progressLabel.setText("100%");
                 }
             });
         });
+        
+        // 5. Выводим адрес сайта с актуальной статистикой в консоль
+        System.out.println("\n========================================");
+        System.out.println("  ✅ Обработка завершена за " + processingTime + " мс");
+        System.out.println("  📦 Пакетов: " + packets.size() + " | Warnings: " + warningCount.get() + " | Errors: " + errorCount.get());
+        System.out.println("  🌐  Сайт с данными: http://localhost:8080");
+        System.out.println("========================================\n");
     }
 
     private void updateStatistics(int processed, int totalPackets, int warnings, int errors,
                                 int match, int ipOnly, int addrOnly, int conflict, 
                                 int invalidIp, int bothNull, int ipLeak) {
         
-        StringBuilder sb = new StringBuilder();
-        sb.append("Распределение по сценариям:\n");
-        sb.append(String.format("[SUCCESS]\tIP + Адрес совпадают:\t%d\t(%.1f%%)\n", 
-                match, totalPackets > 0 ? 100.0 * match / totalPackets : 0.0));
-        sb.append(String.format("[WARNING]\tТолько IP:\t\t%d\t(%.1f%%)\n", 
-                ipOnly, totalPackets > 0 ? 100.0 * ipOnly / totalPackets : 0.0));
-        sb.append(String.format("[WARNING]\tТолько адрес:\t\t%d\t(%.1f%%)\n", 
-                addrOnly, totalPackets > 0 ? 100.0 * addrOnly / totalPackets : 0.0));
-        sb.append(String.format("[WARNING]\tКонфликт:\t\t%d\t(%.1f%%)\n", 
-                conflict, totalPackets > 0 ? 100.0 * conflict / totalPackets : 0.0));
-        sb.append(String.format("[ERROR]\t\tНевалидный IP:\t\t%d\t(%.1f%%)\n", 
-                invalidIp, totalPackets > 0 ? 100.0 * invalidIp / totalPackets : 0.0));
-        sb.append(String.format("[ERROR]\t\tОба null:\t\t%d\t(%.1f%%)\n", 
-                bothNull, totalPackets > 0 ? 100.0 * bothNull / totalPackets : 0.0));
-        sb.append(String.format("[ERROR]\t\tУтечка IP:\t\t%d\t(%.1f%%)\n\n", 
-                ipLeak, totalPackets > 0 ? 100.0 * ipLeak / totalPackets : 0.0));
-        
-        sb.append("Распределение по городам (Топ-10):\n");
-        state.cityStats.entrySet().stream()
-                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .limit(10)
-                .forEach(entry -> 
-                    sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
-
-        sb.append("\nТоп товаров по просмотрам:\n");
-        state.productViewStats.entrySet().stream()
-                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-                .limit(5)
-                .forEach(entry -> sb.append(String.format("  %-25s: %d\n", entry.getKey(), entry.getValue())));
-        sb.append("Выручка по магазинам:\n");
-        state.shopOrderRevenue.entrySet().stream()
-                .sorted(Map.Entry.<String, java.math.BigDecimal>comparingByValue().reversed())
-                .limit(5)
-                .forEach(entry -> sb.append(String.format("  %-25s: %s руб.\n", entry.getKey(), entry.getValue())));
-        
-        // REAL-TIME ИНФОРМАЦИЯ
-        sb.append(String.format("\nОбработано: %d/%d пакетов\n", processed, totalPackets));
-        sb.append(String.format("Предупреждений: %d\n", warnings));
-        sb.append(String.format("Ошибок: %d\n", errors));
-        
-        // Устанавливаем текст
+        // Обновляем карточки метрик
         Platform.runLater(() -> {
-            statisticsLabel.setText(sb.toString());
+            // Обработано пакетов
+            updateMetricCard(processedLabel, String.format("%d / %d", processed, totalPackets));
+            
+            // Успешность
+            int success = match + ipOnly + addrOnly + conflict;
+            double successRate = totalPackets > 0 ? 100.0 * success / totalPackets : 0.0;
+            updateMetricCard(successRateLabel, String.format("%.1f%%", successRate));
+            
+            // Предупреждения
+            updateMetricCard(warningsCountLabel, String.valueOf(warnings));
+            
+            // Ошибки
+            updateMetricCard(errorsCountLabel, String.valueOf(errors));
+            
+            // Топ город
+            String topCity = state.cityStats.entrySet().stream()
+                    .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                    .limit(1)
+                    .findFirst()
+                    .map(Map.Entry::getKey)
+                    .orElse("—");
+            updateMetricCard(topCityLabel, topCity);
+            
+            // Выручка
+            java.math.BigDecimal totalRevenue = state.shopOrderRevenue.values().stream()
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+            updateMetricCard(revenueLabel, String.format("%s руб.", totalRevenue.toPlainString()));
+            
+            // Прогресс
+            double progress = totalPackets > 0 ? (double) processed / totalPackets : 0;
+            if (progressIndicator != null) {
+                progressIndicator.setProgress(progress);
+            }
+            if (progressLabel != null) {
+                progressLabel.setText(String.format("%.0f%%", progress * 100));
+            }
+            
+            // Статус-бар
+            if (statusBarText != null) {
+                statusBarText.setText(String.format("Обработано: %d/%d пакетов | Успешность: %.1f%% | Warnings: %d | Errors: %d",
+                        processed, totalPackets, successRate, warnings, errors));
+            }
         });
 
         // Обновляем график по городам
@@ -880,6 +1120,12 @@ public class JavaFXDashboardApp extends Application {
                 && "Marketplace".equals(tabPane.getSelectionModel().getSelectedItem().getText())) {
             Platform.runLater(this::updateMarketplaceVisuals);
         }
+    }
+    
+    private void updateMetricCard(VBox card, String value) {
+        if (card == null || card.getChildren().size() < 2) return;
+        Label valueLabel = (Label) card.getChildren().get(1);
+        valueLabel.setText(value);
     }
 
     private void updateAllCharts() {

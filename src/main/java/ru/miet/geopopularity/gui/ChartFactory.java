@@ -85,8 +85,8 @@ public class ChartFactory {
 
     private static CategoryChart createCategoryChart(String title, String xAxis, String yAxis) {
         CategoryChart chart = new CategoryChartBuilder()
-                .width(900)
-                .height(420)
+                .width(1200)
+                .height(450)
                 .title(title)
                 .xAxisTitle(xAxis)
                 .yAxisTitle(yAxis)
@@ -95,6 +95,15 @@ public class ChartFactory {
         chart.getStyler().setPlotBackgroundColor(new java.awt.Color(37, 37, 37));
         chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
         chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
+        chart.getStyler().setSeriesColors(new java.awt.Color[]{
+                new java.awt.Color(0, 120, 212),
+                new java.awt.Color(0, 204, 102),
+                new java.awt.Color(255, 170, 0),
+                new java.awt.Color(155, 89, 182),
+                new java.awt.Color(26, 188, 156)
+        });
+        chart.getStyler().setPlotGridLinesVisible(true);
+        chart.getStyler().setPlotGridLinesColor(new java.awt.Color(60, 60, 60));
         return chart;
     }
 
@@ -116,8 +125,8 @@ public class ChartFactory {
         }
         
         CategoryChart chart = new CategoryChartBuilder()
-                .width(800)
-                .height(400)
+                .width(1200)
+                .height(500)
                 .title("Распределение пакетов по городам (Топ-10)")
                 .xAxisTitle("Город")
                 .yAxisTitle("Количество пакетов")
@@ -128,7 +137,12 @@ public class ChartFactory {
         chart.getStyler().setAxisTickLabelsColor(java.awt.Color.WHITE);
         chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
         chart.getStyler().setLegendVisible(false);
-        chart.getStyler().setXAxisLabelRotation(45);
+        chart.getStyler().setXAxisLabelRotation(90);
+        chart.getStyler().setSeriesColors(new java.awt.Color[]{
+                new java.awt.Color(0, 120, 212)
+        });
+        chart.getStyler().setPlotGridLinesVisible(true);
+        chart.getStyler().setPlotGridLinesColor(new java.awt.Color(60, 60, 60));
         
         List<Map.Entry<String, Integer>> sortedCities = cityStats.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
@@ -190,8 +204,8 @@ public class ChartFactory {
                     "Стабильность: ошибки и предупреждения по интервалам";
 
             XYChart chart = new XYChartBuilder()
-                    .width(800)
-                    .height(400)
+                    .width(1200)
+                    .height(450)
                     .title(chartTitle)
                     .xAxisTitle("Обработано пакетов")
                     .yAxisTitle(isCumulativeView ? "Накопительное количество" : "Количество за интервал")
@@ -203,13 +217,15 @@ public class ChartFactory {
             chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
             chart.getStyler().setLegendVisible(true);
             chart.getStyler().setLegendPosition(Styler.LegendPosition.InsideNE);
-            chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50));
+            chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50, 200));
             chart.getStyler().setLegendBorderColor(new java.awt.Color(80, 80, 80));
             chart.getStyler().setSeriesColors(new java.awt.Color[]{
                     new java.awt.Color(255, 170, 0),
                     new java.awt.Color(255, 68, 68)
             });
-            chart.getStyler().setMarkerSize(5);
+            chart.getStyler().setMarkerSize(8);
+            chart.getStyler().setPlotGridLinesVisible(true);
+            chart.getStyler().setPlotGridLinesColor(new java.awt.Color(60, 60, 60));
             
             chart.addSeries("Предупреждения", filteredX, filteredWarnings);
             chart.addSeries("Ошибки", filteredX, filteredErrors);
@@ -264,8 +280,8 @@ public class ChartFactory {
                     "Активность на маркетплейсе (По интервалам)";
 
             XYChart chart = new XYChartBuilder()
-                    .width(800)
-                    .height(400)
+                    .width(1200)
+                    .height(450)
                     .title(chartTitle)
                     .xAxisTitle("Обработано пакетов")
                     .yAxisTitle(isCumulativeView ? "Общее использование" : "Использование за интервал")
@@ -277,14 +293,16 @@ public class ChartFactory {
             chart.getStyler().setChartFontColor(java.awt.Color.WHITE);
             chart.getStyler().setLegendVisible(true);
             chart.getStyler().setLegendPosition(Styler.LegendPosition.InsideNE);
-            chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50));
+            chart.getStyler().setLegendBackgroundColor(new java.awt.Color(50, 50, 50, 200));
             chart.getStyler().setLegendBorderColor(new java.awt.Color(80, 80, 80));
             chart.getStyler().setSeriesColors(new java.awt.Color[]{
                     new java.awt.Color(0, 120, 212),
                     new java.awt.Color(255, 68, 68),
                     new java.awt.Color(0, 204, 102)
             });
-            chart.getStyler().setMarkerSize(5);
+            chart.getStyler().setMarkerSize(8);
+            chart.getStyler().setPlotGridLinesVisible(true);
+            chart.getStyler().setPlotGridLinesColor(new java.awt.Color(60, 60, 60));
             
             chart.addSeries("Просмотры товаров", filteredX, filteredViews);
             chart.addSeries("Добавления в корзину", filteredX, filteredCart);
