@@ -53,6 +53,7 @@ import ru.miet.geopopularity.util.AppErrLog;
 import ru.miet.geopopularity.util.CityRegistry;
 import ru.miet.geopopularity.util.MarketplaceCsvRepository;
 import ru.miet.geopopularity.util.RandomPacketGenerator;
+import ru.miet.geopopularity.web.GeneratedBatchStore;
 
 public class JavaFXDashboardApp extends Application {
 
@@ -114,6 +115,9 @@ public class JavaFXDashboardApp extends Application {
     private VBox errorsCountLabel;
     private VBox topCityLabel;
     private VBox revenueLabel;
+    private VBox productViewsLabel;
+    private VBox cartAdditionsLabel;
+    private VBox ordersLabel;
     private ProgressIndicator progressIndicator;
     private Label progressLabel;
     
@@ -196,7 +200,7 @@ public class JavaFXDashboardApp extends Application {
         
         VBox.setVgrow(progressIndicator, Priority.NEVER);
         HBox.setHgrow(statusBarText, Priority.ALWAYS);
-        
+
         statusBar.getChildren().addAll(progressIndicator, statusBarText);
         return statusBar;
     }
@@ -214,7 +218,7 @@ public class JavaFXDashboardApp extends Application {
         Label titleLabel = new Label("Обзор аналитики");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0078d4;");
         
-        // Карточки метрик в сетке 3x2
+        // Карточки метрик в сетке 3x3
         GridPane metricsGrid = new GridPane();
         metricsGrid.setHgap(12);
         metricsGrid.setVgap(12);
@@ -225,6 +229,9 @@ public class JavaFXDashboardApp extends Application {
         errorsCountLabel = createMetricCard("Ошибки", "0", "errors", "#ff4444");
         topCityLabel = createMetricCard("Топ город", "—", "по пакетам", "#9b59b6");
         revenueLabel = createMetricCard("Выручка", "0 руб.", "по заказам", "#1abc9c");
+        productViewsLabel = createMetricCard("Просмотры товаров", "0", "действий", "#00cc66");
+        cartAdditionsLabel = createMetricCard("Добавления в корзину", "0", "действий", "#ffaa00");
+        ordersLabel = createMetricCard("Заказы", "0", "действий", "#9b59b6");
         
         metricsGrid.add(processedLabel, 0, 0);
         metricsGrid.add(successRateLabel, 1, 0);
@@ -232,7 +239,19 @@ public class JavaFXDashboardApp extends Application {
         metricsGrid.add(errorsCountLabel, 0, 1);
         metricsGrid.add(topCityLabel, 1, 1);
         metricsGrid.add(revenueLabel, 2, 1);
-        
+        metricsGrid.add(productViewsLabel, 0, 2);
+        metricsGrid.add(cartAdditionsLabel, 1, 2);
+        metricsGrid.add(ordersLabel, 2, 2);
+
+        Label metricExplanation = new Label(
+                "Пакет трафика — одна запись traffic.csv; к ней может быть привязано несколько действий из telemetry.csv " +
+                        "(связь по времени и IP). Поэтому просмотров может быть больше, чем событий. " +
+                        "Счётчики считают строки действий, а quantity — единицы товара. При инъекции ошибок JavaFX " +
+                        "дополнительно обрабатывает тестовые пакеты, сайт показывает только исходный батч."
+        );
+        metricExplanation.setWrapText(true);
+        metricExplanation.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 11px; -fx-padding: 4 2 4 2;");
+
         // Прогресс-бар обработки
         HBox progressBox = new HBox(10);
         progressBox.setAlignment(Pos.CENTER_LEFT);
@@ -261,7 +280,7 @@ public class JavaFXDashboardApp extends Application {
         VBox chartContainer = new VBox(8, chartTitle, cityChartView);
         chartContainer.setStyle("-fx-background-color: #2d2d2d; -fx-padding: 10; -fx-border-radius: 5;");
         
-        content.getChildren().addAll(titleLabel, metricsGrid, progressBox, chartContainer);
+        content.getChildren().addAll(titleLabel, metricsGrid, metricExplanation, progressBox, chartContainer);
         
         ScrollPane scrollPane = new ScrollPane(content);
         scrollPane.setFitToWidth(true);
@@ -411,7 +430,7 @@ public class JavaFXDashboardApp extends Application {
     }
 
     private Tab createControlTab() {
-        Tab tab = new Tab("Management");
+        Tab tab = new Tab("Управление");
         tab.setClosable(false);
         
         VBox content = new VBox(20);
@@ -479,7 +498,7 @@ public class JavaFXDashboardApp extends Application {
         buttonBox.getChildren().addAll(startButton, stopButton);
         
         // Описание
-        Label description = new Label("Настройте параметры и нажмите Старт для начала обработки пакетов данных");
+        Label description = new Label("Настройте батч и нажмите Старт. Веб-аналитика показывает данные последнего обработанного батча.");
         description.setStyle("-fx-text-fill: #666666; -fx-font-size: 12px;");
         description.setWrapText(true);
         description.setMaxWidth(400);
@@ -696,12 +715,23 @@ public class JavaFXDashboardApp extends Application {
     // ==================== LOGIC & PROCESSING ====================
 
     private void startProcessing() {
+        int batchSize;
+        int conflictThreshold;
+        try {
+            batchSize = Integer.parseInt(batchSizeField.getText().trim());
+            conflictThreshold = Integer.parseInt(conflictThresholdField.getText().trim());
+        } catch (NumberFormatException exception) {
+            showError("Размер батча и порог конфликта должны быть целыми числами.");
+            return;
+        }
+        if (batchSize <= 0 || conflictThreshold < 0) {
+            showError("Размер батча должен быть больше нуля, а порог конфликта — неотрицательным.");
+            return;
+        }
+
         isRunning = true;
         startButton.setDisable(true);
         stopButton.setDisable(false);
-        
-        int batchSize = Integer.parseInt(batchSizeField.getText());
-        int conflictThreshold = Integer.parseInt(conflictThresholdField.getText());
         
         processingThread = new Thread(() -> {
             try {
@@ -779,12 +809,14 @@ public class JavaFXDashboardApp extends Application {
         resolver = new DefaultLocationResolver(ipValidator, ipGeocoder, addressGeocoder, errLog);
         ((DefaultLocationResolver) resolver).setConflictThresholdMeters(conflictThreshold * 1000.0);
         
-        List<DataPacket> csvPackets = MarketplaceCsvRepository.loadPackets(
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
                 Path.of("data", "traffic.csv"),
                 Path.of("data", "telemetry.csv"),
                 Path.of("data", "products.csv"),
                 batchSize
         );
+        GeneratedBatchStore.getInstance().publish(batch);
+        List<DataPacket> csvPackets = batch.packets();
         
         // Если включена инъекция ошибок, добавляем случайные пакеты с проблемами
         boolean injectErrors = injectErrorsCheckBox.isSelected();
@@ -1017,6 +1049,7 @@ public class JavaFXDashboardApp extends Application {
                     scenarioMatchCount.get(), scenarioIpOnlyCount.get(), scenarioAddrOnlyCount.get(),
                     scenarioConflictCount.get(), scenarioInvalidIpCount.get(), scenarioBothNullCount.get(),
                     scenarioIpLeakCount.get());
+            updateProductActionStatistics(packets);
             
             // 4. Обновляем статус-бар с временем
             Platform.runLater(() -> {
@@ -1126,6 +1159,25 @@ public class JavaFXDashboardApp extends Application {
         if (card == null || card.getChildren().size() < 2) return;
         Label valueLabel = (Label) card.getChildren().get(1);
         valueLabel.setText(value);
+    }
+
+    private void updateProductActionStatistics(List<DataPacket> packets) {
+        long views = packets.stream()
+                .flatMap(packet -> packet.productInteractions().stream())
+                .filter(interaction -> "product_views".equals(interaction.action()))
+                .count();
+        long cartAdditions = packets.stream()
+                .flatMap(packet -> packet.productInteractions().stream())
+                .filter(interaction -> "cart_additions".equals(interaction.action()))
+                .count();
+        long orders = packets.stream()
+                .flatMap(packet -> packet.productInteractions().stream())
+                .filter(interaction -> "orders".equals(interaction.action()))
+                .count();
+
+        updateMetricCard(productViewsLabel, String.valueOf(views));
+        updateMetricCard(cartAdditionsLabel, String.valueOf(cartAdditions));
+        updateMetricCard(ordersLabel, String.valueOf(orders));
     }
 
     private void updateAllCharts() {

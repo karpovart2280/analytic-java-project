@@ -4,6 +4,7 @@ import ru.miet.geopopularity.dto.DataPacket;
 import ru.miet.geopopularity.dto.ProductInteraction;
 import ru.miet.geopopularity.dto.ProductOffer;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -14,64 +15,92 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class MarketplaceCsvRepository {
     private MarketplaceCsvRepository() {
     }
 
     public static List<DataPacket> loadPackets(Path trafficPath, Path telemetryPath, Path productsPath, int limit) {
+        return loadBatch(trafficPath, telemetryPath, productsPath, limit).packets();
+    }
+
+    public static BatchData loadBatch(Path trafficPath, Path telemetryPath, Path productsPath, int limit) {
         if (limit <= 0) {
             throw new IllegalArgumentException("Размер пакета должен быть больше нуля");
         }
 
         Map<OfferKey, ProductOffer> offers = readOffers(productsPath);
-        Map<EventKey, TelemetryRow> telemetry = readTelemetry(telemetryPath, offers);
-        List<DataPacket> packets = new ArrayList<>(limit);
+        List<PendingTrafficEvent> selectedTraffic = new ArrayList<>(limit);
         try {
-            List<String> lines = Files.readAllLines(trafficPath);
-            if (lines.isEmpty()) {
-                throw new IllegalArgumentException("CSV с трафиком пуст: " + trafficPath);
-            }
-
-            Map<String, Integer> columns = columns(parseCsvLine(lines.get(0), trafficPath, 1));
-            requireColumns(columns, trafficPath, "timestamp", "ip_address", "traffic_volume", "product_used");
-            for (int i = 1; i < lines.size() && packets.size() < limit; i++) {
-                if (lines.get(i).isBlank()) {
-                    continue;
-                }
-                List<String> row = parseCsvLine(lines.get(i), trafficPath, i + 1);
-                String timestamp = value(row, columns, "timestamp", trafficPath, i + 1);
-                String ipAddress = value(row, columns, "ip_address", trafficPath, i + 1);
-                EventKey key = new EventKey(timestamp, ipAddress);
-                TelemetryRow eventTelemetry = telemetry.get(key);
-                if (eventTelemetry == null) {
-                    throw malformed(trafficPath, i + 1,
-                            "не найдена телеметрия для события " + timestamp + " / " + ipAddress);
+            try (BufferedReader reader = Files.newBufferedReader(trafficPath)) {
+                String header = reader.readLine();
+                if (header == null) {
+                    throw new IllegalArgumentException("CSV с трафиком пуст: " + trafficPath);
                 }
 
-                try {
-                    packets.add(new DataPacket(
-                            eventTelemetry.appKey(),
-                            eventTelemetry.deviceId(),
-                            ipAddress,
-                            eventTelemetry.rawAddress(),
-                            eventTelemetry.moduleUsage(),
-                            LocalDateTime.parse(timestamp),
-                            Integer.parseInt(value(row, columns, "traffic_volume", trafficPath, i + 1)),
-                            parseBoolean(value(row, columns, "product_used", trafficPath, i + 1)),
-                            eventTelemetry.interactions()
-                    ));
-                } catch (RuntimeException exception) {
-                    throw malformed(trafficPath, i + 1, "неверный формат данных события", exception);
+                Map<String, Integer> columns = columns(parseCsvLine(header, trafficPath, 1));
+                requireColumns(columns, trafficPath, "timestamp", "ip_address", "traffic_volume", "product_used");
+                String line;
+                int lineNumber = 1;
+                while (selectedTraffic.size() < limit && (line = reader.readLine()) != null) {
+                    lineNumber++;
+                    if (line.isBlank()) {
+                        continue;
+                    }
+                    List<String> row = parseCsvLine(line, trafficPath, lineNumber);
+                    try {
+                        String timestamp = value(row, columns, "timestamp", trafficPath, lineNumber);
+                        String ipAddress = value(row, columns, "ip_address", trafficPath, lineNumber);
+                        if (ipAddress.isBlank()) {
+                            throw new IllegalArgumentException("ip_address обязателен");
+                        }
+                        EventKey key = new EventKey(timestamp, ipAddress);
+                        selectedTraffic.add(new PendingTrafficEvent(
+                                key,
+                                LocalDateTime.parse(timestamp),
+                                Integer.parseInt(value(row, columns, "traffic_volume", trafficPath, lineNumber)),
+                                parseBoolean(value(row, columns, "product_used", trafficPath, lineNumber)),
+                                rowMap(row, columns)
+                        ));
+                    } catch (RuntimeException exception) {
+                        throw malformed(trafficPath, lineNumber, "неверный формат данных события", exception);
+                    }
                 }
             }
         } catch (IOException exception) {
             throw new IllegalStateException("Не удалось прочитать CSV с трафиком: " + trafficPath, exception);
         }
-        if (packets.isEmpty()) {
+        if (selectedTraffic.isEmpty()) {
             throw new IllegalArgumentException("В CSV с трафиком нет событий: " + trafficPath);
         }
-        return packets;
+
+        Set<EventKey> selectedEvents = new java.util.HashSet<>();
+        selectedTraffic.forEach(event -> selectedEvents.add(event.key()));
+        TelemetryData telemetry = readTelemetry(telemetryPath, offers, selectedEvents);
+        List<DataPacket> packets = new ArrayList<>(selectedTraffic.size());
+        List<Map<String, Object>> telemetryRows = new ArrayList<>();
+        for (int i = 0; i < selectedTraffic.size(); i++) {
+            PendingTrafficEvent event = selectedTraffic.get(i);
+            TelemetryRow eventTelemetry = telemetry.byEvent().get(event.key());
+            packets.add(new DataPacket(
+                    eventTelemetry == null ? "TRAFFIC_CSV" : eventTelemetry.appKey(),
+                    eventTelemetry == null ? "traffic-" + i : eventTelemetry.deviceId(),
+                    event.key().ipAddress(),
+                    eventTelemetry == null ? null : eventTelemetry.rawAddress(),
+                    eventTelemetry == null ? Map.of() : eventTelemetry.moduleUsage(),
+                    event.timestamp(),
+                    event.trafficVolume(),
+                    event.productUsed(),
+                    eventTelemetry == null ? List.of() : eventTelemetry.interactions()
+            ));
+            telemetryRows.addAll(telemetry.rowsByEvent().getOrDefault(event.key(), List.of()));
+        }
+        return new BatchData(
+                packets,
+                selectedTraffic.stream().map(PendingTrafficEvent::row).toList(),
+                telemetryRows
+        );
     }
 
     public static List<ProductOffer> loadOffers(Path path) {
@@ -125,61 +154,80 @@ public final class MarketplaceCsvRepository {
                 || "круглогодичный".equals(season);
     }
 
-    private static Map<EventKey, TelemetryRow> readTelemetry(Path path, Map<OfferKey, ProductOffer> offers) {
+    private static TelemetryData readTelemetry(
+            Path path,
+            Map<OfferKey, ProductOffer> offers,
+            Set<EventKey> selectedEvents
+    ) {
         Map<EventKey, TelemetryRow> telemetry = new LinkedHashMap<>();
-        List<String> lines = readLines(path, "телеметрия");
-        Map<String, Integer> columns = columns(parseCsvLine(lines.get(0), path, 1));
-        requireColumns(columns, path, "interaction_id", "timestamp", "ip_address", "app_key", "device_id", "raw_address",
-                "product_id", "shop_id", "action", "quantity");
+        Map<EventKey, List<Map<String, Object>>> rowsByEvent = new HashMap<>();
         Map<String, Integer> interactionIds = new HashMap<>();
-        for (int i = 1; i < lines.size(); i++) {
-            if (lines.get(i).isBlank()) {
-                continue;
+        try (BufferedReader reader = Files.newBufferedReader(path)) {
+            String header = reader.readLine();
+            if (header == null) {
+                throw new IllegalArgumentException("CSV с данными (телеметрия) пуст: " + path);
             }
-            List<String> row = parseCsvLine(lines.get(i), path, i + 1);
-            try {
-                String interactionId = value(row, columns, "interaction_id", path, i + 1);
-                if (interactionId.isBlank() || interactionIds.putIfAbsent(interactionId, i) != null) {
-                    throw new IllegalArgumentException("interaction_id отсутствует или повторяется");
+            Map<String, Integer> columns = columns(parseCsvLine(header, path, 1));
+            requireColumns(columns, path, "interaction_id", "timestamp", "ip_address", "app_key", "device_id", "raw_address",
+                    "product_id", "shop_id", "action", "quantity");
+            String line;
+            int lineNumber = 1;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                if (line.isBlank()) {
+                    continue;
                 }
+                List<String> row = parseCsvLine(line, path, lineNumber);
                 EventKey key = new EventKey(
-                        value(row, columns, "timestamp", path, i + 1),
-                        value(row, columns, "ip_address", path, i + 1)
+                        value(row, columns, "timestamp", path, lineNumber),
+                        value(row, columns, "ip_address", path, lineNumber)
                 );
-                String appKey = value(row, columns, "app_key", path, i + 1);
-                String deviceId = value(row, columns, "device_id", path, i + 1);
-                String rawAddress = value(row, columns, "raw_address", path, i + 1);
-                if (appKey.isBlank() || deviceId.isBlank() || rawAddress.isBlank()) {
-                    throw new IllegalArgumentException("app_key, device_id и raw_address обязательны");
+                if (!selectedEvents.contains(key)) {
+                    continue;
                 }
+                try {
+                    String interactionId = value(row, columns, "interaction_id", path, lineNumber);
+                    if (interactionId.isBlank() || interactionIds.putIfAbsent(interactionId, lineNumber) != null) {
+                        throw new IllegalArgumentException("interaction_id отсутствует или повторяется");
+                    }
+                    rowsByEvent.computeIfAbsent(key, ignored -> new ArrayList<>()).add(rowMap(row, columns));
+                    String appKey = value(row, columns, "app_key", path, lineNumber);
+                    String deviceId = value(row, columns, "device_id", path, lineNumber);
+                    String rawAddress = value(row, columns, "raw_address", path, lineNumber);
+                    if (appKey.isBlank() || deviceId.isBlank() || rawAddress.isBlank()) {
+                        throw new IllegalArgumentException("app_key, device_id и raw_address обязательны");
+                    }
 
-                OfferKey offerKey = new OfferKey(
-                        value(row, columns, "product_id", path, i + 1),
-                        value(row, columns, "shop_id", path, i + 1)
-                );
-                ProductOffer offer = offers.get(offerKey);
-                if (offer == null) {
-                    throw new IllegalArgumentException("товар не найден в каталоге: " + offerKey);
-                }
-                String action = value(row, columns, "action", path, i + 1);
-                int quantity = parsePositiveInt(value(row, columns, "quantity", path, i + 1));
-                ProductInteraction interaction = new ProductInteraction(offer, action, quantity);
+                    OfferKey offerKey = new OfferKey(
+                            value(row, columns, "product_id", path, lineNumber),
+                            value(row, columns, "shop_id", path, lineNumber)
+                    );
+                    ProductOffer offer = offers.get(offerKey);
+                    if (offer == null) {
+                        throw new IllegalArgumentException("товар не найден в каталоге: " + offerKey);
+                    }
+                    String action = value(row, columns, "action", path, lineNumber);
+                    int quantity = parsePositiveInt(value(row, columns, "quantity", path, lineNumber));
+                    ProductInteraction interaction = new ProductInteraction(offer, action, quantity);
 
-                TelemetryRow existing = telemetry.get(key);
-                if (existing == null) {
-                    existing = new TelemetryRow(appKey, deviceId, rawAddress);
-                    telemetry.put(key, existing);
-                } else if (!existing.appKey().equals(appKey)
-                        || !existing.deviceId().equals(deviceId)
-                        || !existing.rawAddress().equals(rawAddress)) {
-                    throw new IllegalArgumentException("метаданные сессии различаются у одного события");
+                    TelemetryRow existing = telemetry.get(key);
+                    if (existing == null) {
+                        existing = new TelemetryRow(appKey, deviceId, rawAddress);
+                        telemetry.put(key, existing);
+                    } else if (!existing.appKey().equals(appKey)
+                            || !existing.deviceId().equals(deviceId)
+                            || !existing.rawAddress().equals(rawAddress)) {
+                        throw new IllegalArgumentException("метаданные сессии различаются у одного события");
+                    }
+                    existing.add(interaction);
+                } catch (RuntimeException exception) {
+                    throw malformed(path, lineNumber, "неверный формат телеметрии", exception);
                 }
-                existing.add(interaction);
-            } catch (RuntimeException exception) {
-                throw malformed(path, i + 1, "неверный формат телеметрии", exception);
             }
+        } catch (IOException exception) {
+            throw new IllegalStateException("Не удалось прочитать CSV (телеметрия): " + path, exception);
         }
-        return telemetry;
+        return new TelemetryData(telemetry, rowsByEvent);
     }
 
     private static List<String> readLines(Path path, String description) {
@@ -220,6 +268,16 @@ public final class MarketplaceCsvRepository {
             }
         }
         return columns;
+    }
+
+    private static Map<String, Object> rowMap(List<String> row, Map<String, Integer> columns) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        columns.forEach((column, index) -> {
+            if (index < row.size()) {
+                values.put(column, row.get(index));
+            }
+        });
+        return values;
     }
 
     private static void requireColumns(Map<String, Integer> columns, Path path, String... required) {
@@ -277,11 +335,36 @@ public final class MarketplaceCsvRepository {
     }
 
     private record EventKey(String timestamp, String ipAddress) {
-        private EventKey {
-            LocalDateTime.parse(timestamp);
-            if (ipAddress.isBlank()) {
-                throw new IllegalArgumentException("ip_address обязателен");
-            }
+    }
+
+    private record PendingTrafficEvent(
+            EventKey key,
+            LocalDateTime timestamp,
+            int trafficVolume,
+            boolean productUsed,
+            Map<String, Object> row
+    ) {
+    }
+
+    private record TelemetryData(
+            Map<EventKey, TelemetryRow> byEvent,
+            Map<EventKey, List<Map<String, Object>>> rowsByEvent
+    ) {
+    }
+
+    public record BatchData(
+            List<DataPacket> packets,
+            List<Map<String, Object>> trafficRows,
+            List<Map<String, Object>> telemetryRows
+    ) {
+        public BatchData {
+            packets = List.copyOf(packets);
+            trafficRows = immutableRows(trafficRows);
+            telemetryRows = immutableRows(telemetryRows);
+        }
+
+        private static List<Map<String, Object>> immutableRows(List<Map<String, Object>> rows) {
+            return rows.stream().map(Map::copyOf).toList();
         }
     }
 

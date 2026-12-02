@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналитика Маркетплейса — Теплокарта России</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e5e7eb;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ===== MAP FULLSCREEN ===== */
+        #map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* ===== TOP BAR (floating on map) ===== */
+        .top-bar {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 12px 28px;
+            border-radius: 18px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+        }
+        .top-bar h1 {
+            font-size: 16px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .top-bar .badge {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-radius: 12px;
+            padding: 3px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+            50% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.7); }
+        }
+        .top-bar .metrics-mini {
+            display: flex;
+            gap: 16px;
+            margin-left: 16px;
+            padding-left: 16px;
+            border-left: 1px solid #333;
+        }
+        .top-bar .metric-mini {
+            text-align: center;
+        }
+        .top-bar .metric-mini .val {
+            font-size: 16px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+        .top-bar .metric-mini .lbl {
+            font-size: 9px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== TIME SLIDER (bottom) ===== */
+        .time-slider-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 16px 32px;
+            border-radius: 18px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+            min-width: 640px;
+            flex-wrap: wrap;
+        }
+        .time-slider-bar label {
+            font-size: 11px;
+            color: #94a3b8;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .time-slider-bar .date-display {
+            font-size: 12px;
+            color: #60a5fa;
+            font-weight: 700;
+            min-width: 120px;
+            text-align: center;
+        }
+        .range-slider-container {
+            flex: 1;
+            position: relative;
+            height: 40px;
+            display: flex;
+            align-items: center;
+        }
+        .range-slider-container input[type="range"] {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            pointer-events: none;
+            outline: none;
+        }
+        .range-slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            cursor: pointer;
+            pointer-events: all;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            border: 2px solid #e5e7eb;
+        }
+        .range-slider-container input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            cursor: pointer;
+            pointer-events: all;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            border: 2px solid #e5e7eb;
+        }
+        .range-slider-container .slider-track {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: #334155;
+            border-radius: 2px;
+        }
+        .range-slider-container .slider-fill {
+            position: absolute;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+        }
+        .period-presets {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .period-preset {
+            padding: 6px 12px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.75);
+            color: #94a3b8;
+            font: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s, background 0.2s;
+        }
+        .period-preset:hover, .period-preset:focus-visible {
+            color: #f8fafc;
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.18);
+            outline: none;
+        }
+
+        /* ===== SIDEBAR TOGGLE ===== */
+        .sidebar-toggle {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 1001;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #60a5fa;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+        }
+        .sidebar-toggle:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* ===== ANALYTICS PANEL (slide-in) ===== */
+        .analytics-panel {
+            position: absolute;
+            top: 0;
+            right: -660px;
+            width: min(660px, 52vw);
+            height: 100%;
+            z-index: 1002;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(59, 130, 246, 0.2);
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: -8px 0 32px rgba(0,0,0,0.6);
+        }
+        .analytics-panel.open {
+            right: 0;
+        }
+        @media (max-width: 700px) {
+            .analytics-panel {
+                right: -100%;
+                width: 100%;
+            }
+            .time-slider-bar {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                width: auto;
+                min-width: 0;
+                gap: 8px;
+                padding: 10px 12px;
+                transform: none;
+            }
+            .time-slider-bar .date-display {
+                min-width: 76px;
+                font-size: 10px;
+            }
+            .range-slider-container {
+                min-width: 60px;
+            }
+            .period-preset {
+                padding: 6px 9px;
+                font-size: 10px;
+            }
+        }
+        .analytics-panel h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #60a5fa;
+            margin-bottom: 8px;
+        }
+        .analytics-panel .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .analytics-panel .close-btn:hover {
+            color: #ef4444;
+        }
+
+        /* ===== METRICS ===== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .metric-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #334155;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .metric-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+        .metric-card .value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #60a5fa;
+        }
+        .metric-card .label {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .metric-card.green .value { color: #22c55e; }
+        .metric-card.orange .value { color: #f59e0b; }
+        .metric-card.purple .value { color: #a78bfa; }
+        .metric-card.red .value { color: #ef4444; }
+
+        .metric-explainer {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.55);
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* ===== CHART BOXES ===== */
+        .chart-section {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #334155;
+        }
+        .chart-section h3 {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .chart-section canvas {
+            width: 100% !important;
+            height: 160px !important;
+        }
+
+        .city-bubble-section {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #334155;
+        }
+        .city-bubble-section h3 {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+        .city-bubble-caption {
+            color: #64748b;
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+        #cityBubbleChart {
+            display: block;
+            width: 100%;
+            height: 460px;
+            cursor: pointer;
+        }
+        @media (max-width: 700px) {
+            #cityBubbleChart { height: min(460px, 78vw); }
+        }
+
+        /* ===== TOP CITIES LIST ===== */
+        .top-cities {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #334155;
+        }
+        .top-cities h3 {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .city-filter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .city-filter-controls label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: #64748b;
+            font-size: 10px;
+        }
+        .city-filter-controls select, .city-filter-controls input {
+            width: 100%;
+            min-width: 0;
+            padding: 7px 8px;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font: inherit;
+            font-size: 11px;
+        }
+        .city-list-summary, .comparison-period {
+            margin: 4px 0 8px;
+            color: #64748b;
+            font-size: 10px;
+        }
+        #topCitiesList {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .city-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 2px;
+            border-bottom: 1px solid #1e293b;
+            font-size: 12px;
+        }
+        .city-row:hover { background: rgba(59, 130, 246, 0.08); }
+        .city-select {
+            accent-color: #3b82f6;
+            flex-shrink: 0;
+        }
+        .city-focus {
+            flex: 1;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #e2e8f0;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .city-focus:hover, .city-focus:focus-visible { color: #93c5fd; outline: none; }
+        .city-row-region { display: block; overflow: hidden; color: #64748b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+        .city-row-value { flex-shrink: 0; color: #60a5fa; font-size: 10px; text-align: right; }
+        .city-row-value span { display: block; color: #64748b; font-size: 9px; }
+        .city-comparison {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #334155;
+        }
+        .city-comparison-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .city-comparison-heading h4 { margin: 0; color: #cbd5e1; font-size: 12px; }
+        .city-comparison-heading button {
+            padding: 3px 6px;
+            border: 1px solid #334155;
+            border-radius: 5px;
+            background: transparent;
+            color: #94a3b8;
+            font: inherit;
+            font-size: 9px;
+            cursor: pointer;
+        }
+        .city-comparison-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 7px; }
+        .city-comparison-card { padding: 9px; border: 1px solid #334155; border-radius: 8px; background: rgba(15, 23, 42, 0.7); }
+        .city-comparison-card h5 { margin: 0 0 7px; overflow: hidden; color: #e2e8f0; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+        .city-comparison-metric { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: #64748b; font-size: 9px; }
+        .city-comparison-metric strong { color: #cbd5e1; font-size: 10px; text-align: right; }
+        .trend-up { color: #4ade80 !important; }
+        .trend-down { color: #f87171 !important; }
+        .comparison-empty { padding: 10px 0; color: #64748b; font-size: 10px; }
+
+        /* ===== LEGEND ===== */
+        .map-legend {
+            position: absolute;
+            bottom: 90px;
+            left: 12px;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(16px);
+            border-radius: 14px;
+            padding: 14px 18px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            font-size: 11px;
+            color: #94a3b8;
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+        }
+        .map-legend h4 {
+            color: #e5e7eb;
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .legend-gradient {
+            width: 140px;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #3b82f6, #f97316, #dc2626);
+            margin-bottom: 4px;
+            box-shadow: 0 0 8px rgba(249, 115, 22, 0.3);
+        }
+        .legend-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        /* ===== CITY TOOLTIP ===== */
+        .city-tooltip {
+            background: rgba(10, 10, 10, 0.95);
+            border: 1px solid #3b82f6;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #e5e7eb;
+            font-size: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+        }
+        .city-tooltip .city-name {
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        .city-tooltip .city-stat {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+        .city-group-popup {
+            min-width: 230px;
+            max-width: 290px;
+        }
+        .city-group-summary {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+        .city-group-summary span {
+            padding: 4px 7px;
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.12);
+            color: #cbd5e1;
+            font-size: 10px;
+        }
+        .city-group-zoom {
+            width: 100%;
+            margin: 2px 0 8px;
+            padding: 7px 9px;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            border-radius: 7px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #dbeafe;
+            font: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .city-group-zoom:hover, .city-group-zoom:focus-visible {
+            background: rgba(59, 130, 246, 0.38);
+            outline: none;
+        }
+        .city-group-list {
+            max-height: 190px;
+            overflow-y: auto;
+        }
+        .city-group-city {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            padding: 6px 2px;
+            border: 0;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+            background: transparent;
+            color: #e2e8f0;
+            font: inherit;
+            font-size: 11px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .city-group-city:hover, .city-group-city:focus-visible {
+            color: #93c5fd;
+            outline: none;
+        }
+        .city-group-city span:last-child {
+            flex-shrink: 0;
+            color: #60a5fa;
+        }
+
+        /* ===== LOADING ===== */
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .loading-screen .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-screen p { color: #64748b; font-size: 16px; font-weight: 600; }
+
+        /* ===== LEAFLET OVERRIDES ===== */
+        .leaflet-control-zoom {
+            border: none !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4) !important;
+        }
+        .leaflet-control-zoom a {
+            background: rgba(10, 10, 10, 0.85) !important;
+            color: #60a5fa !important;
+            border-color: #334155 !important;
+            width: 36px !important;
+            height: 36px !important;
+            line-height: 36px !important;
+            font-size: 20px !important;
+        }
+        .leaflet-control-zoom a:hover {
+            background: rgba(59, 130, 246, 0.3) !important;
+            color: #93c5fd !important;
+        }
+        .leaflet-control-attribution {
+            display: none !important;
+        }
+        .city-label {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+            white-space: nowrap;
+            text-align: center;
+            pointer-events: none;
+        }
+        .cluster-badge-icon {
+            border: 0;
+            background: transparent;
+            pointer-events: none !important;
+        }
+        .cluster-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 4px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* Scrollbar */
+        .analytics-panel::-webkit-scrollbar { width: 6px; }
+        .analytics-panel::-webkit-scrollbar-track { background: transparent; }
+        .analytics-panel::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loading">
+        <div class="spinner"></div>
+        <p>Загрузка данных...</p>
+    </div>
+
+    <!-- MAP FULLSCREEN -->
+    <div id="map"></div>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <h1>🗺 Аналитика Маркетплейса</h1>
+        <span class="badge" id="activeBatchBadge">Демо · батч</span>
+        <div class="metrics-mini">
+            <div class="metric-mini">
+                <div class="val" id="miniEvents">-</div>
+                <div class="lbl">Событий</div>
+            </div>
+            <div class="metric-mini">
+                <div class="val" id="miniCities">-</div>
+                <div class="lbl">Городов</div>
+            </div>
+            <div class="metric-mini">
+                <div class="val" id="miniRevenue">-</div>
+                <div class="lbl">Выручка</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR TOGGLE -->
+    <button class="sidebar-toggle" onclick="toggleAnalytics()" title="Аналитика">📊</button>
+
+    <!-- ANALYTICS PANEL -->
+    <div class="analytics-panel" id="analyticsPanel">
+        <button class="close-btn" onclick="toggleAnalytics()">✕</button>
+        <h2>📊 Аналитика</h2>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="value" id="metricEvents">-</div>
+                <div class="label">Событий трафика</div>
+            </div>
+            <div class="metric-card green">
+                <div class="value" id="metricViews">-</div>
+                <div class="label">Просмотров</div>
+            </div>
+            <div class="metric-card orange">
+                <div class="value" id="metricCarts">-</div>
+                <div class="label">В корзину</div>
+            </div>
+            <div class="metric-card purple">
+                <div class="value" id="metricOrders">-</div>
+                <div class="label">Заказов</div>
+            </div>
+            <div class="metric-card red">
+                <div class="value" id="metricRevenue">-</div>
+                <div class="label">Выручка</div>
+            </div>
+            <div class="metric-card">
+                <div class="value" id="metricCities">-</div>
+                <div class="label">Городов</div>
+            </div>
+        </div>
+        <div class="metric-explainer" id="metricRelation"></div>
+
+        <div class="city-bubble-section">
+            <h3>Распределение трафика по городам</h3>
+            <div class="city-bubble-caption">Показаны данные последнего батча менеджера; на карте близкие города объединяются при отдалении. Демо-трафик синтетический.</div>
+            <canvas id="cityBubbleChart" aria-label="Распределение трафика между городами"></canvas>
+        </div>
+
+        <!-- City Catalog -->
+        <div class="top-cities">
+            <h3>Города России</h3>
+            <div class="city-filter-controls">
+                <label for="cityRegionFilter">Регион
+                    <select id="cityRegionFilter" onchange="renderCityList()">
+                        <option value="">Все регионы</option>
+                    </select>
+                </label>
+                <label for="cityMinTraffic">Мин. трафик
+                    <input type="number" id="cityMinTraffic" min="0" step="1" value="0" oninput="renderCityList()">
+                </label>
+                <label for="citySortOrder">Сортировка
+                    <select id="citySortOrder" onchange="renderCityList()">
+                        <option value="traffic">По трафику</option>
+                        <option value="events">По событиям</option>
+                        <option value="growth">По росту</option>
+                        <option value="decline">По снижению</option>
+                    </select>
+                </label>
+            </div>
+            <div class="city-list-summary" id="cityListSummary"></div>
+            <div id="topCitiesList"></div>
+            <div class="city-comparison">
+                <div class="city-comparison-heading">
+                    <h4>Сравнение городов</h4>
+                    <button type="button" onclick="clearComparisonCities()">Сбросить</button>
+                </div>
+                <div class="comparison-period" id="comparisonPeriod"></div>
+                <div class="city-comparison-cards" id="cityComparisonCards"></div>
+            </div>
+        </div>
+
+        <!-- Funnel Chart -->
+        <div class="chart-section">
+            <h3>Воронка действий</h3>
+            <canvas id="funnelChart"></canvas>
+        </div>
+
+        <!-- Shop Chart -->
+        <div class="chart-section">
+            <h3>Топ магазинов по выручке</h3>
+            <canvas id="shopChart"></canvas>
+        </div>
+
+        <!-- Category Chart -->
+        <div class="chart-section">
+            <h3>Действия по категориям</h3>
+            <canvas id="categoryChart"></canvas>
+        </div>
+
+        <!-- Daily Chart -->
+        <div class="chart-section">
+            <h3>Динамика трафика</h3>
+            <canvas id="dailyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- TIME SLIDER -->
+    <div class="time-slider-bar">
+        <label>📅 Период:</label>
+        <div class="date-display" id="dateFrom">—</div>
+        <div class="range-slider-container">
+            <div class="slider-track"></div>
+            <div class="slider-fill" id="sliderFill"></div>
+            <input type="range" id="rangeFrom" min="0" max="100" value="0" oninput="onRangeChange()" onchange="reloadData()">
+            <input type="range" id="rangeTo" min="0" max="100" value="100" oninput="onRangeChange()" onchange="reloadData()">
+        </div>
+        <div class="date-display" id="dateTo">—</div>
+        <div class="period-presets" aria-label="Быстрый выбор периода">
+            <button type="button" class="period-preset" onclick="setDatePreset(7)">7 дней</button>
+            <button type="button" class="period-preset" onclick="setDatePreset(30)">30 дней</button>
+            <button type="button" class="period-preset" onclick="setDatePreset(0)">Весь период</button>
+        </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="map-legend">
+        <h4>Объём трафика</h4>
+        <div class="legend-gradient"></div>
+        <div class="legend-labels">
+            <span>Низкий</span>
+            <span>Средний</span>
+            <span>Высокий</span>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        let map;
+        let heatMarkers = [];
+        let funnelChart, shopChart, categoryChart, dailyChart;
+        let allCities = [];
+        let allStats = {};
+        let dateRange = []; // массив дат от min до max
+        let analyticsOpen = false;
+        let cityBubbles = [];
+        let cityCatalog = [];
+        let previousCities = [];
+        let comparisonPeriodLabel = '';
+        let selectedComparisonCities = new Set();
+        let currentBatchVersion = null;
+        const RUSSIA_BOUNDS = [[40.5, 19.0], [82.5, 180]];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadStats();
+            setupMap();
+            setupCharts();
+            updateDashboard();
+            updateSliderFill();
+            document.getElementById('loading').style.display = 'none';
+            window.setInterval(reloadData, 10000);
+        });
+
+        /* ===== TOGGLE ANALYTICS PANEL ===== */
+        function toggleAnalytics() {
+            const panel = document.getElementById('analyticsPanel');
+            analyticsOpen = !analyticsOpen;
+            panel.classList.toggle('open', analyticsOpen);
+            if (analyticsOpen) {
+                setTimeout(() => map.invalidateSize(), 350);
+            }
+        }
+
+        /* ===== TIME SLIDER ===== */
+        function onRangeChange() {
+            const fromSlider = document.getElementById('rangeFrom');
+            const toSlider = document.getElementById('rangeTo');
+            let fromVal = parseInt(fromSlider.value);
+            let toVal = parseInt(toSlider.value);
+
+            // Не даём пересекаться
+            if (fromVal > toVal) {
+                if (fromSlider === document.activeElement) {
+                    fromSlider.value = toVal;
+                } else {
+                    toSlider.value = fromVal;
+                }
+            }
+
+            updateSliderFill();
+            updateDateDisplays();
+        }
+
+        function updateSliderFill() {
+            const fromSlider = document.getElementById('rangeFrom');
+            const toSlider = document.getElementById('rangeTo');
+            const max = Number(fromSlider.max) || 0;
+            const fromVal = Number(fromSlider.value);
+            const toVal = Number(toSlider.value);
+            const fill = document.getElementById('sliderFill');
+            fill.style.left = (max ? fromVal / max * 100 : 0) + '%';
+            fill.style.width = (max ? (toVal - fromVal) / max * 100 : 0) + '%';
+        }
+
+        function updateDateDisplays() {
+            const fromVal = parseInt(document.getElementById('rangeFrom').value);
+            const toVal = parseInt(document.getElementById('rangeTo').value);
+
+            if (dateRange.length === 0) return;
+
+            const fromIdx = Math.min(fromVal, dateRange.length - 1);
+            const toIdx = Math.min(toVal, dateRange.length - 1);
+
+            document.getElementById('dateFrom').textContent = formatDate(dateRange[fromIdx]);
+            document.getElementById('dateTo').textContent = formatDate(dateRange[toIdx]);
+        }
+
+        function formatDate(dateStr) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            return new Date(year, month - 1, day).toLocaleDateString('ru-RU', {
+                day: '2-digit', month: '2-digit', year: 'numeric'
+            });
+        }
+
+        function getDateFromSlider() {
+            const fromVal = parseInt(document.getElementById('rangeFrom').value);
+            const toVal = parseInt(document.getElementById('rangeTo').value);
+            if (dateRange.length === 0) return null;
+            const fromIdx = Math.min(fromVal, dateRange.length - 1);
+            const toIdx = Math.min(toVal, dateRange.length - 1);
+            return { from: dateRange[fromIdx], to: dateRange[toIdx] };
+        }
+
+        function buildDateRange(minDate, maxDate) {
+            dateRange = [];
+            const start = new Date(minDate + 'T00:00:00Z');
+            const end = new Date(maxDate + 'T00:00:00Z');
+            const current = new Date(start);
+            while (current <= end) {
+                dateRange.push(current.toISOString().split('T')[0]);
+                current.setUTCDate(current.getUTCDate() + 1);
+            }
+            // Обновляем max ползунков
+            document.getElementById('rangeFrom').max = dateRange.length - 1;
+            document.getElementById('rangeTo').max = dateRange.length - 1;
+        }
+
+        function setDatePreset(days) {
+            if (dateRange.length === 0) return;
+            const lastIndex = dateRange.length - 1;
+            const periodLength = Number(days);
+            document.getElementById('rangeFrom').value = periodLength > 0
+                ? Math.max(0, lastIndex - periodLength + 1)
+                : 0;
+            document.getElementById('rangeTo').value = lastIndex;
+            updateSliderFill();
+            updateDateDisplays();
+            reloadData();
+        }
+
+        async function loadStats() {
+            const sliderDates = getDateFromSlider();
+            const params = new URLSearchParams();
+            if (sliderDates) {
+                params.set('from', sliderDates.from);
+                params.set('to', sliderDates.to);
+            }
+
+            const [statsResp, heatResp] = await Promise.all([
+                fetch('/api/stats?' + params.toString()),
+                fetch('/api/heatmap?' + params.toString())
+            ]);
+            allStats = await statsResp.json();
+            allCities = await heatResp.json();
+
+            // Reset the date range only when the active generated batch changes.
+            if (currentBatchVersion !== allStats.batch_version
+                    && (allStats.batch_min_date || allStats.min_date)
+                    && (allStats.batch_max_date || allStats.max_date)) {
+                currentBatchVersion = allStats.batch_version;
+                buildDateRange(
+                    allStats.batch_min_date || allStats.min_date,
+                    allStats.batch_max_date || allStats.max_date
+                );
+                document.getElementById('rangeFrom').value = 0;
+                document.getElementById('rangeTo').value = dateRange.length - 1;
+                updateSliderFill();
+                updateDateDisplays();
+                if (sliderDates) return loadStats();
+            }
+
+            if (cityCatalog.length === 0) {
+                const citiesResp = await fetch('/api/cities');
+                cityCatalog = await citiesResp.json();
+                populateRegionFilter();
+            }
+
+            const comparisonDates = getDateFromSlider();
+            if (comparisonDates) {
+                await loadPreviousPeriod(comparisonDates);
+            } else {
+                previousCities = [];
+                comparisonPeriodLabel = '';
+            }
+            renderCityList();
+            renderCityComparison();
+        }
+
+        async function loadPreviousPeriod(dates) {
+            const from = new Date(`${dates.from}T00:00:00Z`);
+            const to = new Date(`${dates.to}T00:00:00Z`);
+            const periodLength = Math.round((to - from) / 86400000) + 1;
+            if (!Number.isFinite(periodLength) || periodLength < 1) {
+                previousCities = [];
+                comparisonPeriodLabel = '';
+                return;
+            }
+
+            const previousTo = new Date(from);
+            previousTo.setUTCDate(previousTo.getUTCDate() - 1);
+            const previousFrom = new Date(previousTo);
+            previousFrom.setUTCDate(previousFrom.getUTCDate() - periodLength + 1);
+            const previousDates = {
+                from: previousFrom.toISOString().split('T')[0],
+                to: previousTo.toISOString().split('T')[0]
+            };
+            const params = new URLSearchParams(previousDates);
+            const response = await fetch('/api/heatmap?' + params.toString());
+            previousCities = await response.json();
+            comparisonPeriodLabel = `${formatDate(previousDates.from)} — ${formatDate(previousDates.to)}`;
+        }
+
+        function populateRegionFilter() {
+            const select = document.getElementById('cityRegionFilter');
+            const regions = [...new Set(cityCatalog.map(city => city.region).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, 'ru'));
+            regions.forEach(region => {
+                const option = document.createElement('option');
+                option.value = region;
+                option.textContent = region;
+                select.appendChild(option);
+            });
+        }
+
+        /* ===== MAP ===== */
+        function setupMap() {
+            map = L.map('map', {
+                center: [56, 65],
+                zoom: 3,
+                minZoom: 2,
+                maxZoom: 8,
+                zoomControl: true,
+                attributionControl: false
+            });
+
+            // CartoDB Voyager — стиль из API документации
+            L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_4x2r_1_47c374b462a5a1f81eb325eb', {
+                maxZoom: 19
+            }).addTo(map);
+            map.on('zoomend', () => {
+                updateRussiaPanBounds();
+                updateMap();
+            });
+            map.on('resize', updateRussiaPanBounds);
+            map.fitBounds(RUSSIA_BOUNDS, { padding: [28, 28] });
+            updateRussiaPanBounds();
+        }
+
+        function updateRussiaPanBounds() {
+            if (!map) return;
+
+            const zoom = map.getZoom();
+            const halfSize = map.getSize().divideBy(2);
+            const northWest = map.project([RUSSIA_BOUNDS[1][0], RUSSIA_BOUNDS[0][1]], zoom);
+            const southEast = map.project([RUSSIA_BOUNDS[0][0], RUSSIA_BOUNDS[1][1]], zoom);
+            const southWest = map.unproject(L.point(southEast.x + halfSize.x, southEast.y + halfSize.y), zoom);
+            const northEast = map.unproject(L.point(northWest.x - halfSize.x, northWest.y - halfSize.y), zoom);
+
+            map.setMaxBounds(L.latLngBounds(southWest, northEast));
+        }
+
+        function getHeatColor(normalized) {
+            // Blue (low) -> Orange (mid) -> Red (high) — для светлой Voyager карты
+            if (normalized < 0.5) {
+                const t = normalized * 2;
+                const r = Math.round(59 + (249 - 59) * t);
+                const g = Math.round(130 + (115 - 130) * t);
+                const b = Math.round(246 + (22 - 246) * t);
+                return { r, g, b };
+            } else {
+                const t = (normalized - 0.5) * 2;
+                const r = Math.round(249 + (220 - 249) * t);
+                const g = Math.round(115 + (38 - 115) * t);
+                const b = Math.round(22 + (38 - 22) * t);
+                return { r, g, b };
+            }
+        }
+
+        function formatCityCount(count) {
+            const lastTwoDigits = count % 100;
+            const lastDigit = count % 10;
+            const noun = lastTwoDigits >= 11 && lastTwoDigits <= 14
+                ? 'городов'
+                : lastDigit === 1
+                    ? 'город'
+                    : lastDigit >= 2 && lastDigit <= 4
+                        ? 'города'
+                        : 'городов';
+            return `${count} ${noun}`;
+        }
+
+        function isInRussia(city) {
+            const lat = Number(city.lat);
+            const lon = Number(city.lon);
+            return Number.isFinite(lat) && Number.isFinite(lon)
+                && lat >= RUSSIA_BOUNDS[0][0] && lat <= RUSSIA_BOUNDS[1][0]
+                && lon >= RUSSIA_BOUNDS[0][1] && lon <= RUSSIA_BOUNDS[1][1];
+        }
+
+        function updateMap() {
+            heatMarkers.forEach(m => map.removeLayer(m));
+            heatMarkers = [];
+
+            if (allCities.length === 0) return;
+
+            const zoom = map.getZoom();
+            const clusterDistance = Math.max(16, 44 - (zoom - 2) * 4.5);
+            const projectedCities = allCities
+                .filter(city => Number(city.traffic_volume) > 0 && isInRussia(city))
+                .map(city => ({
+                    city,
+                    volume: Number(city.traffic_volume),
+                    point: map.latLngToLayerPoint([Number(city.lat), Number(city.lon)])
+                }))
+                .sort((a, b) => b.volume - a.volume);
+            const groups = [];
+            projectedCities.forEach(item => {
+                let group = groups.find(candidate => Math.hypot(item.point.x - candidate.x, item.point.y - candidate.y) <= clusterDistance);
+                if (!group) {
+                    group = { x: item.point.x, y: item.point.y, traffic_volume: 0, event_count: 0, members: [] };
+                    groups.push(group);
+                }
+                const nextVolume = group.traffic_volume + item.volume;
+                group.x = (group.x * group.traffic_volume + item.point.x * item.volume) / nextVolume;
+                group.y = (group.y * group.traffic_volume + item.point.y * item.volume) / nextVolume;
+                group.traffic_volume = nextVolume;
+                group.event_count += Number(item.city.event_count) || 0;
+                group.members.push(item.city);
+            });
+
+            const totalTraffic = allCities.reduce((sum, city) => sum + Math.max(0, Number(city.traffic_volume) || 0), 0);
+            const volumes = groups.map(group => group.traffic_volume);
+            const minVol = Math.min(...volumes);
+            const maxVol = Math.max(...volumes);
+            const range = maxVol - minVol || 1;
+
+            groups.forEach(group => {
+                const normalized = (group.traffic_volume - minVol) / range;
+                const color = getHeatColor(normalized);
+                const zoomRadius = 16 + (zoom - 2) * 1.25;
+                const radius = Math.max(4, Math.sqrt(group.traffic_volume / maxVol) * zoomRadius);
+                const opacity = 0.42 + normalized * 0.32;
+                const position = map.layerPointToLatLng(L.point(group.x, group.y));
+                const share = totalTraffic > 0 ? group.traffic_volume / totalTraffic * 100 : 0;
+
+                const circle = L.circleMarker(position, {
+                    radius,
+                    color: `rgba(${color.r}, ${color.g}, ${color.b}, 0.8)`,
+                    fillColor: `rgba(${color.r}, ${color.g}, ${color.b}, ${opacity})`,
+                    fillOpacity: opacity,
+                    weight: 2,
+                    className: 'traffic-circle'
+                }).addTo(map);
+
+                if (group.members.length > 1 && radius >= 12) {
+                    const badge = L.marker(position, {
+                        interactive: false,
+                        keyboard: false,
+                        icon: L.divIcon({
+                            className: 'cluster-badge-icon',
+                            html: `<span class="cluster-badge">${group.members.length}</span>`,
+                            iconSize: [32, 26],
+                            iconAnchor: [16, 13]
+                        })
+                    }).addTo(map);
+                    heatMarkers.push(badge);
+                }
+
+                if (group.members.length === 1 && normalized > 0.2 && zoom >= 4) {
+                    const label = L.marker(position, {
+                        icon: L.divIcon({
+                            className: 'city-label',
+                            html: `<span style="color:#1e293b;-webkit-text-stroke:1px #ffffff;text-shadow:0 0 4px rgba(255,255,255,0.9),0 1px 3px rgba(255,255,255,0.8);font-weight:700;font-size:11px;">${group.members[0].city}</span>`,
+                            iconSize: [0, 0]
+                        })
+                    }).addTo(map);
+                    heatMarkers.push(label);
+                }
+
+                const tooltipContent = document.createElement('div');
+                tooltipContent.className = 'city-tooltip';
+                const name = document.createElement('div');
+                name.className = 'city-name';
+                name.textContent = group.members.length === 1 ? group.members[0].city : formatCityCount(group.members.length);
+                const volume = document.createElement('div');
+                volume.className = 'city-stat';
+                volume.textContent = `Трафик: ${group.traffic_volume.toLocaleString('ru-RU')}`;
+                const count = document.createElement('div');
+                count.className = 'city-stat';
+                count.textContent = `Событий: ${group.event_count}`;
+                const shareLabel = document.createElement('div');
+                shareLabel.className = 'city-stat';
+                shareLabel.textContent = `Доля трафика: ${share.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+                tooltipContent.append(name, volume, count, shareLabel);
+                circle.bindTooltip(tooltipContent, {
+                    sticky: true,
+                    direction: 'top',
+                    offset: [0, -10]
+                });
+
+                circle.on('click', () => {
+                    if (group.members.length === 1) {
+                        focusCityOnMap(group.members[0]);
+                    } else {
+                        showCityGroupPopup(circle, group, totalTraffic);
+                    }
+                });
+
+                heatMarkers.push(circle);
+            });
+        }
+
+        function showCityGroupPopup(circle, group, totalTraffic) {
+            const content = document.createElement('div');
+            content.className = 'city-tooltip city-group-popup';
+            const heading = document.createElement('div');
+            heading.className = 'city-name';
+            heading.textContent = `Группа: ${formatCityCount(group.members.length)}`;
+            content.appendChild(heading);
+
+            const summary = document.createElement('div');
+            summary.className = 'city-group-summary';
+            [
+                `${group.traffic_volume.toLocaleString('ru-RU')} переходов`,
+                `${(group.traffic_volume / totalTraffic * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}% трафика`,
+                `${group.event_count.toLocaleString('ru-RU')} событий`
+            ].forEach(text => {
+                const item = document.createElement('span');
+                item.textContent = text;
+                summary.appendChild(item);
+            });
+            content.appendChild(summary);
+
+            const zoomButton = document.createElement('button');
+            zoomButton.type = 'button';
+            zoomButton.className = 'city-group-zoom';
+            zoomButton.textContent = 'Приблизить к группе';
+            zoomButton.addEventListener('click', () => {
+                map.closePopup();
+                zoomToCityGroup(group.members);
+            });
+            content.appendChild(zoomButton);
+
+            const cityList = document.createElement('div');
+            cityList.className = 'city-group-list';
+            [...group.members]
+                .sort((a, b) => Number(b.traffic_volume) - Number(a.traffic_volume))
+                .forEach(city => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'city-group-city';
+                    const cityName = document.createElement('span');
+                    cityName.textContent = city.city;
+                    const cityVolume = document.createElement('span');
+                    cityVolume.textContent = Number(city.traffic_volume).toLocaleString('ru-RU');
+                    button.append(cityName, cityVolume);
+                    button.addEventListener('click', () => {
+                        map.closePopup();
+                        focusCityOnMap(city);
+                    });
+                    cityList.appendChild(button);
+                });
+            content.appendChild(cityList);
+            circle.bindPopup(content).openPopup();
+        }
+
+        function zoomToCityGroup(cities) {
+            const zoomToGroup = () => {
+                const coordinates = cities
+                    .filter(city => Number.isFinite(Number(city.lat)) && Number.isFinite(Number(city.lon)))
+                    .map(city => [Number(city.lat), Number(city.lon)]);
+                if (coordinates.length === 0) return;
+                const panelOffset = analyticsOpen && window.innerWidth > 700
+                    ? document.getElementById('analyticsPanel').getBoundingClientRect().width
+                    : 0;
+                map.fitBounds(L.latLngBounds(coordinates), {
+                    paddingTopLeft: [40, 40],
+                    paddingBottomRight: [panelOffset + 40, 40],
+                    maxZoom: 8
+                });
+            };
+
+            if (analyticsOpen && window.innerWidth <= 700) {
+                withAnalyticsClosed(zoomToGroup);
+            } else {
+                zoomToGroup();
+            }
+        }
+
+        function focusCityOnMap(city) {
+            if (!map || !city) return;
+            const coordinates = [Number(city.lat), Number(city.lon)];
+            const zoom = Math.min(8, Math.max(6, map.getZoom()));
+            const flyToCity = () => {
+                let center = coordinates;
+                if (analyticsOpen && window.innerWidth > 700) {
+                    const panelWidth = document.getElementById('analyticsPanel').getBoundingClientRect().width;
+                    const offset = Math.min(panelWidth, map.getSize().x) / 2;
+                    const projected = map.project(coordinates, zoom);
+                    center = map.unproject(L.point(projected.x + offset, projected.y), zoom);
+                }
+                map.flyTo(center, zoom, { animate: true, duration: 1.1 });
+            };
+
+            if (analyticsOpen && window.innerWidth > 700) {
+                flyToCity();
+            } else {
+                withAnalyticsClosed(flyToCity);
+            }
+        }
+
+        function withAnalyticsClosed(action) {
+            if (analyticsOpen) {
+                analyticsOpen = false;
+                document.getElementById('analyticsPanel').classList.remove('open');
+                setTimeout(() => {
+                    map.invalidateSize({ pan: false });
+                    action();
+                }, 320);
+                return;
+            }
+            map.invalidateSize({ pan: false });
+            action();
+        }
+
+        function getCityBubbleGroups() {
+            const cities = allCities
+                .map(city => ({ ...city, traffic_volume: Math.max(0, Number(city.traffic_volume) || 0) }))
+                .filter(city => city.traffic_volume > 0);
+            const total = cities.reduce((sum, city) => sum + city.traffic_volume, 0);
+            if (total === 0) return [];
+            return cities.map(city => ({
+                city: city.city,
+                traffic_volume: city.traffic_volume,
+                members: [city],
+                lat: city.lat,
+                lon: city.lon
+            }));
+        }
+
+        function packCityBubbles(groups, centerX, centerY, outerRadius) {
+            if (groups.length === 0 || outerRadius <= 3) return [];
+            const total = groups.reduce((sum, group) => sum + group.traffic_volume, 0);
+            const sorted = [...groups].sort((a, b) => b.traffic_volume - a.traffic_volume);
+            const maxCityBubbles = Math.max(8, Math.min(28, Math.floor(outerRadius / 6)));
+            const minBubbleRadius = Math.max(6, outerRadius * 0.035);
+            const visible = sorted
+                .filter(group => Math.sqrt(group.traffic_volume / total) * outerRadius * 0.72 >= minBubbleRadius)
+                .slice(0, maxCityBubbles);
+            const visibleCities = new Set(visible);
+            const otherCities = sorted.filter(group => !visibleCities.has(group));
+
+            while (true) {
+                const layoutGroups = [...visible];
+                if (otherCities.length > 0) {
+                    layoutGroups.push({
+                        city: 'Другие города',
+                        traffic_volume: otherCities.reduce((sum, group) => sum + group.traffic_volume, 0),
+                        members: otherCities.flatMap(group => group.members)
+                    });
+                }
+                layoutGroups.sort((a, b) => b.traffic_volume - a.traffic_volume);
+
+                for (let scale = 0.72; scale >= 0.3; scale -= 0.06) {
+                    const placed = [];
+                    let failed = false;
+                    for (const group of layoutGroups) {
+                        const radius = Math.sqrt(group.traffic_volume / total) * outerRadius * scale;
+                        let position = null;
+                        const attempts = placed.length === 0 ? 1 : 7000;
+                        for (let attempt = 0; attempt < attempts; attempt++) {
+                            const distance = attempt === 0 ? 0 : 3.5 * Math.sqrt(attempt);
+                            if (distance + radius > outerRadius - 3) continue;
+                            const angle = attempt * 2.399963229728653;
+                            const x = centerX + Math.cos(angle) * distance;
+                            const y = centerY + Math.sin(angle) * distance;
+                            const fits = placed.every(other => Math.hypot(x - other.x, y - other.y) >= radius + other.radius + 2);
+                            if (fits) {
+                                position = { x, y };
+                                break;
+                            }
+                        }
+                        if (!position) {
+                            failed = true;
+                            break;
+                        }
+                        placed.push({ ...group, ...position, radius });
+                    }
+                    if (!failed) return placed;
+                }
+
+                if (visible.length === 0) return [];
+                otherCities.unshift(visible.pop());
+            }
+        }
+
+        function updateCityBubbleChart() {
+            const canvas = document.getElementById('cityBubbleChart');
+            if (!canvas) return;
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+            if (width === 0 || height === 0) return;
+
+            const pixelRatio = window.devicePixelRatio || 1;
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            const context = canvas.getContext('2d');
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            context.clearRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const outerRadius = Math.min(width, height) / 2 - 12;
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius, 0, Math.PI * 2);
+            context.fillStyle = 'rgba(15, 23, 42, 0.65)';
+            context.fill();
+            context.strokeStyle = 'rgba(96, 165, 250, 0.38)';
+            context.lineWidth = 1.5;
+            context.stroke();
+
+            const groups = getCityBubbleGroups();
+            if (groups.length === 0) {
+                context.fillStyle = '#64748b';
+                context.font = '13px Inter, sans-serif';
+                context.textAlign = 'center';
+                context.fillText('Нет данных за выбранный период', centerX, centerY);
+                cityBubbles = [];
+                return;
+            }
+
+            cityBubbles = packCityBubbles(groups, centerX, centerY, outerRadius);
+            if (cityBubbles.length === 0) {
+                context.fillStyle = '#64748b';
+                context.font = '13px Inter, sans-serif';
+                context.textAlign = 'center';
+                context.fillText('Недостаточно места для отображения городов', centerX, centerY);
+                return;
+            }
+
+            const total = groups.reduce((sum, group) => sum + group.traffic_volume, 0);
+            const colors = ['#3b82f6', '#6366f1', '#8b5cf6', '#0ea5e9', '#14b8a6', '#f59e0b', '#ec4899', '#22c55e'];
+            cityBubbles.forEach((bubble, index) => {
+                const color = colors[index % colors.length];
+                const gradient = context.createRadialGradient(
+                    bubble.x - bubble.radius * 0.3, bubble.y - bubble.radius * 0.35, 1,
+                    bubble.x, bubble.y, bubble.radius
+                );
+                gradient.addColorStop(0, color);
+                gradient.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
+                context.beginPath();
+                context.arc(bubble.x, bubble.y, bubble.radius, 0, Math.PI * 2);
+                context.fillStyle = gradient;
+                context.fill();
+                context.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+                context.lineWidth = 1.5;
+                context.stroke();
+
+                if (bubble.radius >= 17) {
+                    const share = (bubble.traffic_volume / total * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+                    context.fillStyle = '#f8fafc';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    if (bubble.radius >= 34) {
+                        context.font = `700 ${Math.min(14, Math.max(10, bubble.radius / 4))}px Inter, sans-serif`;
+                        const label = bubble.city.length > 15 ? bubble.city.substring(0, 14) + '…' : bubble.city;
+                        context.fillText(label, bubble.x, bubble.y - 6, bubble.radius * 1.7);
+                        context.font = '10px Inter, sans-serif';
+                        context.fillText(share + '%', bubble.x, bubble.y + 10);
+                    } else {
+                        context.font = '9px Inter, sans-serif';
+                        context.fillText(share + '%', bubble.x, bubble.y);
+                    }
+                }
+            });
+
+            canvas.onmousemove = event => {
+                const rect = canvas.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                const bubble = [...cityBubbles].reverse().find(item => Math.hypot(x - item.x, y - item.y) <= item.radius);
+                const members = bubble ? bubble.members.map(city => city.city) : [];
+                const memberSummary = members.length > 1
+                    ? `\n${members.length} городов: ${members.slice(0, 12).join(', ')}${members.length > 12 ? ` и ещё ${members.length - 12}` : ''}`
+                    : '';
+                canvas.title = bubble
+                    ? `${bubble.city}: ${bubble.traffic_volume.toLocaleString('ru-RU')} трафика${memberSummary}`
+                    : '';
+                canvas.style.cursor = bubble && bubble.members.length === 1 ? 'pointer' : 'default';
+            };
+            canvas.onclick = event => {
+                const rect = canvas.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                const bubble = [...cityBubbles].reverse().find(item => Math.hypot(x - item.x, y - item.y) <= item.radius);
+                if (bubble && bubble.members.length === 1) {
+                    focusCityOnMap(bubble.members[0]);
+                }
+            };
+        }
+
+        /* ===== CHARTS ===== */
+        function setupCharts() {
+            const gridColor = 'rgba(255,255,255,0.06)';
+            const tickColor = '#64748b';
+
+            const commonOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: tickColor, font: { size: 10 }, boxWidth: 10, padding: 8 }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: tickColor, font: { size: 9 } },
+                        grid: { color: gridColor }
+                    },
+                    y: {
+                        ticks: { color: tickColor, font: { size: 9 } },
+                        grid: { color: gridColor }
+                    }
+                }
+            };
+
+            // Funnel (horizontal bar)
+            funnelChart = new Chart(document.getElementById('funnelChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Просмотры', 'В корзину', 'Заказы'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#22c55e'],
+                        borderRadius: 6,
+                        barThickness: 20
+                    }]
+                },
+                options: {
+                    ...commonOpts,
+                    indexAxis: 'y',
+                    plugins: { ...commonOpts.plugins, legend: { display: false } }
+                }
+            });
+
+            // Shops
+            shopChart = new Chart(document.getElementById('shopChart'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Выручка',
+                        data: [],
+                        backgroundColor: '#6366f1',
+                        borderRadius: 4,
+                        barThickness: 12
+                    }]
+                },
+                options: {
+                    ...commonOpts,
+                    plugins: { ...commonOpts.plugins, legend: { display: false } },
+                    scales: {
+                        ...commonOpts.scales,
+                        x: { ...commonOpts.scales.x, ticks: { ...commonOpts.scales.x.ticks, maxRotation: 45 } }
+                    }
+                }
+            });
+
+            // Categories
+            categoryChart = new Chart(document.getElementById('categoryChart'), {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Просмотры', data: [], backgroundColor: '#3b82f6', borderRadius: 3, barThickness: 8 },
+                        { label: 'Корзина', data: [], backgroundColor: '#f59e0b', borderRadius: 3, barThickness: 8 },
+                        { label: 'Заказы', data: [], backgroundColor: '#22c55e', borderRadius: 3, barThickness: 8 }
+                    ]
+                },
+                options: {
+                    ...commonOpts,
+                    scales: {
+                        ...commonOpts.scales,
+                        x: { ...commonOpts.scales.x, ticks: { ...commonOpts.scales.x.ticks, maxRotation: 45 } }
+                    }
+                }
+            });
+
+            // Daily line
+            dailyChart = new Chart(document.getElementById('dailyChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Трафик',
+                        data: [],
+                        borderColor: '#60a5fa',
+                        backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 2,
+                        pointHoverRadius: 5,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    ...commonOpts,
+                    plugins: { ...commonOpts.plugins, legend: { display: false } }
+                }
+            });
+        }
+
+        function updateCharts() {
+            // Funnel
+            funnelChart.data.datasets[0].data = [
+                allStats.views || 0,
+                allStats.cart_additions || 0,
+                allStats.orders || 0
+            ];
+            funnelChart.update();
+
+            // Shops
+            const shops = (allStats.shop_revenue || []).slice(0, 6);
+            shopChart.data.labels = shops.map(s => s.shop_name.length > 10 ? s.shop_name.substring(0, 10) + '…' : s.shop_name);
+            shopChart.data.datasets[0].data = shops.map(s => Math.round(s.revenue));
+            shopChart.update();
+
+            // Categories
+            const cats = allStats.category_actions || [];
+            categoryChart.data.labels = cats.map(c => c.category.length > 8 ? c.category.substring(0, 8) + '…' : c.category);
+            categoryChart.data.datasets[0].data = cats.map(c => c.views);
+            categoryChart.data.datasets[1].data = cats.map(c => c.carts);
+            categoryChart.data.datasets[2].data = cats.map(c => c.orders);
+            categoryChart.update();
+
+            // Daily
+            const daily = allStats.daily_stats || [];
+            dailyChart.data.labels = daily.map(d => d.date.substring(5));
+            dailyChart.data.datasets[0].data = daily.map(d => d.traffic_volume);
+            dailyChart.update();
+        }
+
+        function getCityAnalytics() {
+            const currentByCity = new Map(allCities.map(city => [city.city, city]));
+            const previousByCity = new Map(previousCities.map(city => [city.city, city]));
+            const totalTraffic = allCities.reduce((sum, city) => sum + (Number(city.traffic_volume) || 0), 0);
+            const hasPreviousPeriodData = previousCities.some(city => Number(city.traffic_volume) > 0);
+
+            return cityCatalog.map(city => {
+                const current = currentByCity.get(city.name);
+                const previous = previousByCity.get(city.name);
+                const traffic = Number(current && current.traffic_volume) || 0;
+                const previousTraffic = Number(previous && previous.traffic_volume) || 0;
+                const delta = traffic - previousTraffic;
+                const changePercent = !hasPreviousPeriodData
+                    ? null
+                    : previousTraffic > 0
+                    ? delta / previousTraffic * 100
+                    : traffic > 0 ? null : 0;
+
+                return {
+                    city: city.name,
+                    region: city.region,
+                    lat: Number(city.lat),
+                    lon: Number(city.lon),
+                    traffic_volume: traffic,
+                    event_count: Number(current && current.event_count) || 0,
+                    previous_traffic_volume: previousTraffic,
+                    share: totalTraffic > 0 ? traffic / totalTraffic * 100 : 0,
+                    delta,
+                    changePercent,
+                    hasPreviousPeriodData,
+                    growthOrder: !hasPreviousPeriodData ? 0 : previousTraffic > 0 ? changePercent : traffic > 0 ? Number.POSITIVE_INFINITY : 0,
+                    declineOrder: hasPreviousPeriodData && previousTraffic > 0 ? -delta / previousTraffic * 100 : 0
+                };
+            });
+        }
+
+        function renderCityList() {
+            const listEl = document.getElementById('topCitiesList');
+            if (!listEl) return;
+            const region = document.getElementById('cityRegionFilter').value;
+            const minimumTraffic = Math.max(0, Number(document.getElementById('cityMinTraffic').value) || 0);
+            const sortOrder = document.getElementById('citySortOrder').value;
+            const cities = getCityAnalytics()
+                .filter(city => (!region || city.region === region) && city.traffic_volume >= minimumTraffic);
+
+            if (sortOrder === 'events') {
+                cities.sort((a, b) => b.event_count - a.event_count || b.traffic_volume - a.traffic_volume);
+            } else if (sortOrder === 'growth') {
+                cities.sort((a, b) => b.growthOrder - a.growthOrder || b.traffic_volume - a.traffic_volume);
+            } else if (sortOrder === 'decline') {
+                cities.sort((a, b) => b.declineOrder - a.declineOrder || a.traffic_volume - b.traffic_volume);
+            } else {
+                cities.sort((a, b) => b.traffic_volume - a.traffic_volume);
+            }
+
+            const summary = document.getElementById('cityListSummary');
+            summary.textContent = `Показано ${cities.length} из ${cityCatalog.length} · выбрано ${selectedComparisonCities.size}/5`;
+            listEl.replaceChildren();
+            if (cities.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'comparison-empty';
+                empty.textContent = 'Городов с такими параметрами не найдено.';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            cities.forEach(city => {
+                const row = document.createElement('div');
+                row.className = 'city-row';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'city-select';
+                checkbox.checked = selectedComparisonCities.has(city.city);
+                checkbox.disabled = !checkbox.checked && selectedComparisonCities.size >= 5;
+                checkbox.setAttribute('aria-label', `Добавить ${city.city} в сравнение`);
+                checkbox.addEventListener('change', () => toggleComparisonCity(city.city, checkbox.checked));
+
+                const focusButton = document.createElement('button');
+                focusButton.type = 'button';
+                focusButton.className = 'city-focus';
+                focusButton.appendChild(document.createTextNode(city.city));
+                const regionLabel = document.createElement('span');
+                regionLabel.className = 'city-row-region';
+                regionLabel.textContent = city.region;
+                focusButton.appendChild(regionLabel);
+                focusButton.addEventListener('click', () => focusCityOnMap(city));
+
+                const value = document.createElement('div');
+                value.className = 'city-row-value';
+                value.textContent = city.traffic_volume.toLocaleString('ru-RU');
+                const eventCount = document.createElement('span');
+                eventCount.textContent = `${city.event_count.toLocaleString('ru-RU')} событий`;
+                value.appendChild(eventCount);
+
+                row.append(checkbox, focusButton, value);
+                listEl.appendChild(row);
+            });
+        }
+
+        function toggleComparisonCity(cityName, selected) {
+            if (selected && selectedComparisonCities.size < 5) {
+                selectedComparisonCities.add(cityName);
+            } else if (!selected) {
+                selectedComparisonCities.delete(cityName);
+            }
+            renderCityList();
+            renderCityComparison();
+        }
+
+        function clearComparisonCities() {
+            selectedComparisonCities.clear();
+            renderCityList();
+            renderCityComparison();
+        }
+
+        function renderCityComparison() {
+            const cards = document.getElementById('cityComparisonCards');
+            if (!cards) return;
+            cards.replaceChildren();
+
+            const dates = getDateFromSlider();
+            document.getElementById('comparisonPeriod').textContent = dates && comparisonPeriodLabel
+                ? `Период ${formatDate(dates.from)} — ${formatDate(dates.to)} · сравнение с ${comparisonPeriodLabel}`
+                : 'Динамика к предыдущему периоду такой же длины';
+
+            const citiesByName = new Map(getCityAnalytics().map(city => [city.city, city]));
+            const selectedCities = [...selectedComparisonCities]
+                .map(cityName => citiesByName.get(cityName))
+                .filter(Boolean);
+            if (selectedCities.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'comparison-empty';
+                empty.textContent = 'Отметьте города в списке выше, чтобы сравнить трафик, долю и динамику.';
+                cards.appendChild(empty);
+                return;
+            }
+
+            selectedCities.forEach(city => {
+                const card = document.createElement('div');
+                card.className = 'city-comparison-card';
+                const heading = document.createElement('h5');
+                heading.textContent = city.city;
+                card.appendChild(heading);
+
+                const trafficMetric = document.createElement('div');
+                trafficMetric.className = 'city-comparison-metric';
+                trafficMetric.innerHTML = '<span>Трафик</span><strong></strong>';
+                trafficMetric.querySelector('strong').textContent = city.traffic_volume.toLocaleString('ru-RU');
+
+                const shareMetric = document.createElement('div');
+                shareMetric.className = 'city-comparison-metric';
+                shareMetric.innerHTML = '<span>Доля</span><strong></strong>';
+                shareMetric.querySelector('strong').textContent = `${city.share.toLocaleString('ru-RU', { maximumFractionDigits: 2 })}%`;
+
+                const changeMetric = document.createElement('div');
+                changeMetric.className = 'city-comparison-metric';
+                const changeLabel = document.createElement('span');
+                changeLabel.textContent = 'Изменение';
+                const changeValue = document.createElement('strong');
+                const percent = !city.hasPreviousPeriodData
+                    ? 'нет данных'
+                    : city.changePercent === null
+                    ? 'новый трафик'
+                    : `${city.changePercent > 0 ? '+' : ''}${city.changePercent.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}%`;
+                changeValue.textContent = city.hasPreviousPeriodData
+                    ? `${city.delta > 0 ? '+' : ''}${city.delta.toLocaleString('ru-RU')} · ${percent}`
+                    : 'Нет данных';
+                if (city.hasPreviousPeriodData && city.delta > 0) changeValue.className = 'trend-up';
+                if (city.hasPreviousPeriodData && city.delta < 0) changeValue.className = 'trend-down';
+                changeMetric.append(changeLabel, changeValue);
+
+                card.append(trafficMetric, shareMetric, changeMetric);
+                cards.appendChild(card);
+            });
+        }
+
+        function updateMetrics() {
+            document.getElementById('activeBatchBadge').textContent =
+                `Демо · батч ${Number(allStats.batch_size || 0).toLocaleString('ru-RU')}`;
+            document.getElementById('metricEvents').textContent =
+                (allStats.total_traffic_events || 0).toLocaleString('ru-RU');
+            document.getElementById('metricViews').textContent =
+                (allStats.views || 0).toLocaleString('ru-RU');
+            document.getElementById('metricCarts').textContent =
+                (allStats.cart_additions || 0).toLocaleString('ru-RU');
+            document.getElementById('metricOrders').textContent =
+                (allStats.orders || 0).toLocaleString('ru-RU');
+
+            document.getElementById('metricRelation').textContent =
+                `За выбранный период: ${Number(allStats.total_traffic_events || 0).toLocaleString('ru-RU')} событий трафика → ` +
+                `${Number(allStats.total_interactions || 0).toLocaleString('ru-RU')} действий телеметрии, ` +
+                `из них ${Number(allStats.views || 0).toLocaleString('ru-RU')} просмотров. ` +
+                'Действия связаны с событиями по времени и IP; одному событию может соответствовать несколько действий. ' +
+                'Счётчики показывают строки действий, а quantity — количество единиц товара.';
+
+            const totalRev = (allStats.shop_revenue || []).reduce((sum, s) => sum + s.revenue, 0);
+            document.getElementById('metricRevenue').textContent =
+                Math.round(totalRev).toLocaleString('ru-RU');
+            document.getElementById('metricCities').textContent = allCities.length;
+
+            // Mini metrics in top bar
+            document.getElementById('miniEvents').textContent =
+                (allStats.total_traffic_events || 0).toLocaleString('ru-RU');
+            document.getElementById('miniCities').textContent = allCities.length;
+            document.getElementById('miniRevenue').textContent =
+                Math.round(totalRev).toLocaleString('ru-RU');
+
+            renderCityList();
+            renderCityComparison();
+        }
+
+        function updateDashboard() {
+            updateMap();
+            updateCityBubbleChart();
+            updateMetrics();
+            updateCharts();
+        }
+
+        window.addEventListener('resize', updateCityBubbleChart);
+
+        // Debounce для ползунка времени
+        let reloadTimeout = null;
+        async function reloadData() {
+            if (reloadTimeout) clearTimeout(reloadTimeout);
+            reloadTimeout = setTimeout(async () => {
+                document.getElementById('loading').style.display = 'flex';
+                await loadStats();
+                updateDashboard();
+                document.getElementById('loading').style.display = 'none';
+            }, 300);
+        }
+    </script>
+</body>
+</html>

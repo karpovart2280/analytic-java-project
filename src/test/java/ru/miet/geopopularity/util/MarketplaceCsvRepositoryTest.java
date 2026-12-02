@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MarketplaceCsvRepositoryTest {
@@ -66,27 +65,68 @@ class MarketplaceCsvRepositoryTest {
     }
 
     @Test
-    void rejectsTrafficEventWithoutMatchingTelemetry() throws Exception {
-        Path traffic = temporaryDirectory.resolve("traffic.csv");
-        Path telemetry = temporaryDirectory.resolve("telemetry.csv");
-        Path products = temporaryDirectory.resolve("products.csv");
+    void loadsBatchWithTrafficEventWithoutTelemetry() {
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
+                Path.of("data", "traffic.csv"),
+                Path.of("data", "telemetry.csv"),
+                Path.of("data", "products.csv"),
+                1_001
+        );
+
+        assertEquals(1_001, batch.packets().size());
+        assertEquals(1_001, batch.trafficRows().size());
+        assertEquals("Тольятти", batch.trafficRows().get(1_000).get("city"));
+        assertTrue(batch.packets().get(1_000).productInteractions().isEmpty());
+    }
+
+    @Test
+    void countsProductActionsSeparatelyFromTrafficEvents() {
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
+                Path.of("data", "traffic.csv"),
+                Path.of("data", "telemetry.csv"),
+                Path.of("data", "products.csv"),
+                500
+        );
+
+        assertEquals(500, batch.trafficRows().size());
+        assertEquals(2_500, batch.telemetryRows().size());
+        assertEquals(1_991, batch.telemetryRows().stream()
+                .filter(row -> "product_views".equals(row.get("action"))).count());
+        assertEquals(401, batch.telemetryRows().stream()
+                .filter(row -> "cart_additions".equals(row.get("action"))).count());
+        assertEquals(108, batch.telemetryRows().stream()
+                .filter(row -> "orders".equals(row.get("action"))).count());
+    }
+
+    @Test
+    void loadsOnlyTrafficAndTelemetryRowsInRequestedBatch() throws Exception {
+        Path traffic = temporaryDirectory.resolve("batch-traffic.csv");
+        Path telemetry = temporaryDirectory.resolve("batch-telemetry.csv");
+        Path products = temporaryDirectory.resolve("batch-products.csv");
         Files.writeString(traffic, """
-                timestamp,ip_address,traffic_volume,product_used
-                2026-09-06T09:35:26,10.0.1.6,12,false
+                timestamp,ip_address,country,region,city,latitude,longitude,population,urban,traffic_volume,product_used
+                2026-09-06T09:35:26.597415,10.0.1.1,Россия,Москва,Москва,55.7558,37.6176,13100000,true,12,false
+                2026-09-06T10:35:26.597415,10.0.1.2,Россия,Татарстан,Казань,55.7961,49.1064,1300000,true,9,false
                 """);
         Files.writeString(telemetry, """
                 interaction_id,timestamp,ip_address,app_key,device_id,raw_address,product_id,shop_id,action,quantity
+                event-1,2026-09-06T09:35:26.597415,10.0.1.1,APP_123,device-1,"г. Москва, ул. Ленина, д. 1",coat,shop-a,product_views,1
+                event-2,2026-09-06T10:35:26.597415,10.0.1.2,APP_123,device-2,"г. Казань, ул. Ленина, д. 1",coat,shop-a,product_views,1
                 """);
         Files.writeString(products, """
                 product_id,product_name,category,shop_id,shop_name,price,season
                 coat,Шуба,Одежда,shop-a,Магазин А,12000.00,зима
                 """);
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> MarketplaceCsvRepository.loadPackets(traffic, telemetry, products, 10)
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
+                traffic, telemetry, products, 1
         );
-        assertTrue(exception.getMessage().contains("не найдена телеметрия"));
+
+        assertEquals(1, batch.packets().size());
+        assertEquals(1, batch.trafficRows().size());
+        assertEquals("Москва", batch.trafficRows().get(0).get("city"));
+        assertEquals(1, batch.telemetryRows().size());
+        assertEquals("10.0.1.1", batch.telemetryRows().get(0).get("ip_address"));
     }
 
     @Test
