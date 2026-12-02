@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -56,12 +57,15 @@ public final class MarketplaceCsvRepository {
                             throw new IllegalArgumentException("ip_address обязателен");
                         }
                         EventKey key = new EventKey(timestamp, ipAddress);
+                        LocalDateTime eventTimestamp = LocalDateTime.parse(timestamp);
                         selectedTraffic.add(new PendingTrafficEvent(
                                 key,
-                                LocalDateTime.parse(timestamp),
+                                key,
+                                eventTimestamp,
                                 Integer.parseInt(value(row, columns, "traffic_volume", trafficPath, lineNumber)),
                                 parseBoolean(value(row, columns, "product_used", trafficPath, lineNumber)),
-                                rowMap(row, columns)
+                                rowMap(row, columns),
+                                0
                         ));
                     } catch (RuntimeException exception) {
                         throw malformed(trafficPath, lineNumber, "неверный формат данных события", exception);
@@ -78,11 +82,12 @@ public final class MarketplaceCsvRepository {
         Set<EventKey> selectedEvents = new java.util.HashSet<>();
         selectedTraffic.forEach(event -> selectedEvents.add(event.key()));
         TelemetryData telemetry = readTelemetry(telemetryPath, offers, selectedEvents);
-        List<DataPacket> packets = new ArrayList<>(selectedTraffic.size());
+        List<PendingTrafficEvent> batchTraffic = expandTraffic(selectedTraffic, limit);
+        List<DataPacket> packets = new ArrayList<>(batchTraffic.size());
         List<Map<String, Object>> telemetryRows = new ArrayList<>();
-        for (int i = 0; i < selectedTraffic.size(); i++) {
-            PendingTrafficEvent event = selectedTraffic.get(i);
-            TelemetryRow eventTelemetry = telemetry.byEvent().get(event.key());
+        for (int i = 0; i < batchTraffic.size(); i++) {
+            PendingTrafficEvent event = batchTraffic.get(i);
+            TelemetryRow eventTelemetry = telemetry.byEvent().get(event.sourceKey());
             packets.add(new DataPacket(
                     eventTelemetry == null ? "TRAFFIC_CSV" : eventTelemetry.appKey(),
                     eventTelemetry == null ? "traffic-" + i : eventTelemetry.deviceId(),
@@ -94,13 +99,78 @@ public final class MarketplaceCsvRepository {
                     event.productUsed(),
                     eventTelemetry == null ? List.of() : eventTelemetry.interactions()
             ));
-            telemetryRows.addAll(telemetry.rowsByEvent().getOrDefault(event.key(), List.of()));
+            List<Map<String, Object>> eventRows = telemetry.rowsByEvent()
+                    .getOrDefault(event.sourceKey(), List.of());
+            if (event.replicaIndex() == 0) {
+                telemetryRows.addAll(eventRows);
+            } else {
+                eventRows.stream()
+                        .map(row -> copyRowForEvent(row, event))
+                        .forEach(telemetryRows::add);
+            }
         }
         return new BatchData(
                 packets,
-                selectedTraffic.stream().map(PendingTrafficEvent::row).toList(),
+                batchTraffic.stream().map(PendingTrafficEvent::row).toList(),
                 telemetryRows
         );
+    }
+
+    private static List<PendingTrafficEvent> expandTraffic(List<PendingTrafficEvent> traffic, int limit) {
+        if (traffic.size() >= limit) {
+            return traffic;
+        }
+
+        int sourceSize = traffic.size();
+        LocalDateTime firstTimestamp = traffic.stream()
+                .map(PendingTrafficEvent::timestamp)
+                .min(LocalDateTime::compareTo)
+                .orElseThrow();
+        LocalDateTime lastTimestamp = traffic.stream()
+                .map(PendingTrafficEvent::timestamp)
+                .max(LocalDateTime::compareTo)
+                .orElseThrow();
+        Duration cycleOffset = Duration.between(firstTimestamp, lastTimestamp).plusSeconds(1);
+        List<PendingTrafficEvent> expanded = new ArrayList<>(limit);
+        expanded.addAll(traffic);
+
+        while (expanded.size() < limit) {
+            int replicaIndex = expanded.size() / sourceSize;
+            PendingTrafficEvent source = traffic.get(expanded.size() % sourceSize);
+            LocalDateTime timestamp = source.timestamp().plus(cycleOffset.multipliedBy(replicaIndex));
+            String timestampValue = timestamp.toString();
+            EventKey key = new EventKey(timestampValue, source.key().ipAddress());
+            Map<String, Object> row = copyRowForEvent(source.row(), key, timestamp, replicaIndex);
+            expanded.add(new PendingTrafficEvent(
+                    key,
+                    source.sourceKey(),
+                    timestamp,
+                    source.trafficVolume(),
+                    source.productUsed(),
+                    row,
+                    replicaIndex
+            ));
+        }
+        return expanded;
+    }
+
+    private static Map<String, Object> copyRowForEvent(Map<String, Object> row, PendingTrafficEvent event) {
+        return copyRowForEvent(row, event.key(), event.timestamp(), event.replicaIndex());
+    }
+
+    private static Map<String, Object> copyRowForEvent(
+            Map<String, Object> row,
+            EventKey key,
+            LocalDateTime timestamp,
+            int replicaIndex
+    ) {
+        Map<String, Object> copy = new LinkedHashMap<>(row);
+        copy.put("timestamp", timestamp.toString());
+        copy.put("ip_address", key.ipAddress());
+        if (replicaIndex > 0 && copy.containsKey("interaction_id")) {
+            copy.put("interaction_id", copy.get("interaction_id") + "-batch-" + replicaIndex);
+        }
+        return copy;
     }
 
     public static List<ProductOffer> loadOffers(Path path) {
@@ -339,10 +409,12 @@ public final class MarketplaceCsvRepository {
 
     private record PendingTrafficEvent(
             EventKey key,
+            EventKey sourceKey,
             LocalDateTime timestamp,
             int trafficVolume,
             boolean productUsed,
-            Map<String, Object> row
+            Map<String, Object> row,
+            int replicaIndex
     ) {
     }
 

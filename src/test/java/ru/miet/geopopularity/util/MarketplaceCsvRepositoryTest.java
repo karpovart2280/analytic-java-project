@@ -39,7 +39,7 @@ class MarketplaceCsvRepositoryTest {
                 mug,Кружка,Дом и быт,shop-a,Магазин А,500.00,круглогодичный
                 """);
 
-        List<DataPacket> packets = MarketplaceCsvRepository.loadPackets(traffic, telemetry, products, 10);
+        List<DataPacket> packets = MarketplaceCsvRepository.loadPackets(traffic, telemetry, products, 1);
 
         assertEquals(1, packets.size());
         DataPacket packet = packets.get(0);
@@ -77,6 +77,58 @@ class MarketplaceCsvRepositoryTest {
         assertEquals(1_001, batch.trafficRows().size());
         assertEquals("Тольятти", batch.trafficRows().get(1_000).get("city"));
         assertTrue(batch.packets().get(1_000).productInteractions().isEmpty());
+    }
+
+    @Test
+    void loadsRequestedBatchLargerThanBundledTrafficCsv() {
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
+                Path.of("data", "traffic.csv"),
+                Path.of("data", "telemetry.csv"),
+                Path.of("data", "products.csv"),
+                1_500
+        );
+
+        assertEquals(1_500, batch.packets().size());
+        assertEquals(1_500, batch.trafficRows().size());
+    }
+
+    @Test
+    void expandsBatchWhenRequestedSizeExceedsAvailableTraffic() throws Exception {
+        Path traffic = temporaryDirectory.resolve("expanded-traffic.csv");
+        Path telemetry = temporaryDirectory.resolve("expanded-telemetry.csv");
+        Path products = temporaryDirectory.resolve("expanded-products.csv");
+        Files.writeString(traffic, """
+                timestamp,ip_address,country,region,city,latitude,longitude,population,urban,traffic_volume,product_used
+                2026-09-06T09:00:00,10.0.1.1,Россия,Москва,Москва,55.7558,37.6176,13100000,true,12,false
+                2026-09-06T10:00:00,10.0.1.2,Россия,Татарстан,Казань,55.7961,49.1064,1300000,true,9,false
+                """);
+        Files.writeString(telemetry, """
+                interaction_id,timestamp,ip_address,app_key,device_id,raw_address,product_id,shop_id,action,quantity
+                event-1,2026-09-06T09:00:00,10.0.1.1,APP_123,device-1,"г. Москва",coat,shop-a,product_views,1
+                event-2,2026-09-06T10:00:00,10.0.1.2,APP_123,device-2,"г. Казань",coat,shop-a,product_views,1
+                """);
+        Files.writeString(products, """
+                product_id,product_name,category,shop_id,shop_name,price,season
+                coat,Шуба,Одежда,shop-a,Магазин А,12000.00,зима
+                """);
+
+        MarketplaceCsvRepository.BatchData batch = MarketplaceCsvRepository.loadBatch(
+                traffic, telemetry, products, 5
+        );
+
+        assertEquals(5, batch.packets().size());
+        assertEquals(5, batch.trafficRows().size());
+        assertEquals(5, batch.telemetryRows().size());
+        assertEquals(5, batch.trafficRows().stream()
+                .map(row -> row.get("timestamp"))
+                .collect(java.util.stream.Collectors.toSet()).size());
+        assertEquals(5, batch.telemetryRows().stream()
+                .map(row -> row.get("interaction_id"))
+                .collect(java.util.stream.Collectors.toSet()).size());
+        assertTrue(batch.packets().stream().allMatch(packet -> !packet.productInteractions().isEmpty()));
+        assertTrue(batch.trafficRows().stream().allMatch(trafficRow -> batch.telemetryRows().stream()
+                .anyMatch(telemetryRow -> trafficRow.get("timestamp").equals(telemetryRow.get("timestamp"))
+                        && trafficRow.get("ip_address").equals(telemetryRow.get("ip_address")))));
     }
 
     @Test

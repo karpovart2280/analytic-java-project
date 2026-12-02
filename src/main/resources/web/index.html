@@ -859,11 +859,12 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await loadStats();
             setupMap();
+            updateMap();
             setupCharts();
             updateDashboard();
             updateSliderFill();
             document.getElementById('loading').style.display = 'none';
-            window.setInterval(reloadData, 10000);
+            window.setInterval(() => reloadData(false), 10000);
         });
 
         /* ===== TOGGLE ANALYTICS PANEL ===== */
@@ -871,9 +872,6 @@
             const panel = document.getElementById('analyticsPanel');
             analyticsOpen = !analyticsOpen;
             panel.classList.toggle('open', analyticsOpen);
-            if (analyticsOpen) {
-                setTimeout(() => map.invalidateSize(), 350);
-            }
         }
 
         /* ===== TIME SLIDER ===== */
@@ -1064,7 +1062,6 @@
             }).addTo(map);
             map.on('zoomend', () => {
                 updateRussiaPanBounds();
-                updateMap();
             });
             map.on('resize', updateRussiaPanBounds);
             map.fitBounds(RUSSIA_BOUNDS, { padding: [28, 28] });
@@ -1339,12 +1336,10 @@
                 analyticsOpen = false;
                 document.getElementById('analyticsPanel').classList.remove('open');
                 setTimeout(() => {
-                    map.invalidateSize({ pan: false });
                     action();
                 }, 320);
                 return;
             }
-            map.invalidateSize({ pan: false });
             action();
         }
 
@@ -1878,7 +1873,6 @@
         }
 
         function updateDashboard() {
-            updateMap();
             updateCityBubbleChart();
             updateMetrics();
             updateCharts();
@@ -1888,13 +1882,13 @@
 
         // Debounce для ползунка времени
         let reloadTimeout = null;
-        async function reloadData() {
+        async function reloadData(showLoading = true) {
             if (reloadTimeout) clearTimeout(reloadTimeout);
             reloadTimeout = setTimeout(async () => {
-                document.getElementById('loading').style.display = 'flex';
+                if (showLoading) document.getElementById('loading').style.display = 'flex';
                 await loadStats();
                 updateDashboard();
-                document.getElementById('loading').style.display = 'none';
+                if (showLoading) document.getElementById('loading').style.display = 'none';
             }, 300);
         }
     </script>
