@@ -55,6 +55,7 @@ JavaFX-панель загружает события из `data/traffic.csv`, �
 ## Авторы
 
 1. Артём Карпов — GitHub: https://github.com/karpovart2280
+2. Лев Киприянов — GitHub: https://github.com/levmine-btw
 
 ## Лицензия
 
